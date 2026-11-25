@@ -6,7 +6,7 @@
 
 // Suppose qu'un fichier EvolutionStage.h définit :
 // enum class EvolutionStage { BABY, GOOD_FORM, NEUTRAL_FORM, BAD_FORM };
-#include "EvolutionStage.h"
+#include "EvolutionStage.hpp"
 
 enum class Sfx { CLICK, FEED, CLEAN, PLAY, WIN, LOSE, DRAW, PLACE, ALERT, HAPPY, DEMO_ON, DEMO_OFF,
                  EVOLUTION_GOOD, EVOLUTION_NEUTRAL, EVOLUTION_BAD };

@@ -3,13 +3,13 @@
 #include <string>
 #include <memory>
 
-#include "GameClock.hpp"
-#include "Creature.hpp"
-#include "EvolutionManager.hpp"
-#include "MiniGame.hpp"
-#include "Renderer.hpp"
-#include "AudioManager.hpp"
-#include "DemoMode.hpp"
+#include "../core/GameClock.hpp"
+#include "../creature/Creature.hpp"
+#include "../evolution/EvolutionManager.hpp"
+#include "../minigame/MiniGame.hpp"
+#include "../renderer/Renderer.hpp"
+#include "../audio/AudioManager.hpp"
+#include "../demo/DemoMode.hpp"
 
 enum class Scene { MAIN, MINIGAME };
 

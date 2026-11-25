@@ -1,3 +1,6 @@
+#ifndef GAME_HPP
+#define GAME_HPP
+
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <string>
@@ -5,9 +8,9 @@
 
 #include "../core/GameClock.hpp"
 #include "../creature/Creature.hpp"
-#include "../evolution/EvolutionManager.hpp"
-#include "../minigame/MiniGame.hpp"
-#include "../renderer/Renderer.hpp"
+#include "../creature/EvolutionManager.hpp"
+#include "../minigames/MiniGame.hpp"
+#include "../graphics/Renderer.hpp"
 #include "../audio/AudioManager.hpp"
 #include "../demo/DemoMode.hpp"
 
@@ -36,3 +39,5 @@ private:
     DemoMode demo_;
     std::unique_ptr<MiniGame> miniGame_;
 };
+
+#endif // GAME_HPP

@@ -1,3 +1,6 @@
+#ifndef AUDIO_MANAGER_HPP
+#define AUDIO_MANAGER_HPP
+
 #pragma once
 #include <SFML/Audio.hpp>
 #include <map>
@@ -6,7 +9,7 @@
 
 // Suppose qu'un fichier EvolutionStage.h définit :
 // enum class EvolutionStage { BABY, GOOD_FORM, NEUTRAL_FORM, BAD_FORM };
-#include "EvolutionStage.hpp"
+#include "../creature/EvolutionStage.hpp"
 
 enum class Sfx { CLICK, FEED, CLEAN, PLAY, WIN, LOSE, DRAW, PLACE, ALERT, HAPPY, DEMO_ON, DEMO_OFF,
                  EVOLUTION_GOOD, EVOLUTION_NEUTRAL, EVOLUTION_BAD };
@@ -38,3 +41,5 @@ private:
     bool muted_ = false;
     float volume_ = 70.f;
 };
+
+#endif // AUDIO_MANAGER_HPP

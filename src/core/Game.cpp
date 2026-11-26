@@ -1,5 +1,5 @@
 #include "Game.hpp"
-#include "Chifoumi.hpp"
+#include "src/minigames/Chifoumi.hpp"
 #include <iostream>
 
 Game::Game() 

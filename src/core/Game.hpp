@@ -1,15 +1,18 @@
+#ifndef GAME_HPP
+#define GAME_HPP
+
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <memory>
 
-#include "GameClock.hpp"
-#include "Creature.hpp"
-#include "EvolutionManager.hpp"
-#include "MiniGame.hpp"
-#include "Renderer.hpp"
-#include "AudioManager.hpp"
-#include "DemoMode.hpp"
+#include "src/core/GameClock.hpp"
+#include "src/creature/Creature.hpp"
+#include "src/creature/EvolutionManager.hpp"
+#include "src/minigames/MiniGame.hpp"
+#include "src/graphics/Renderer.hpp"
+#include "src/audio/AudioManager.hpp"
+#include "src/demo/DemoMode.hpp"
 
 enum class Scene { MAIN, MINIGAME };
 
@@ -36,3 +39,4 @@ private:
     DemoMode demo_;
     std::unique_ptr<MiniGame> miniGame_;
 };
+#endif 

@@ -6,15 +6,6 @@
 #include <string>
 #include <memory>
 
-<<<<<<< HEAD
-#include "../core/GameClock.hpp"
-#include "../creature/Creature.hpp"
-#include "../creature/EvolutionManager.hpp"
-#include "../minigames/MiniGame.hpp"
-#include "../graphics/Renderer.hpp"
-#include "../audio/AudioManager.hpp"
-#include "../demo/DemoMode.hpp"
-=======
 #include "src/core/GameClock.hpp"
 #include "src/creature/Creature.hpp"
 #include "src/creature/EvolutionManager.hpp"
@@ -22,7 +13,6 @@
 #include "src/graphics/Renderer.hpp"
 #include "src/audio/AudioManager.hpp"
 #include "src/demo/DemoMode.hpp"
->>>>>>> main
 
 enum class Scene { MAIN, MINIGAME };
 

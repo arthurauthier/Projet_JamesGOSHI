@@ -43,5 +43,9 @@ bool Need::isAlmostEmpty() const {
 
 bool Need::isEmpty() const {
     return value_ <= 0.0f;
+<<<<<<< HEAD
 }
 
+=======
+}
+>>>>>>> main

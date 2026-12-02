@@ -3,35 +3,42 @@
 
 #include <string>
 
-#include "./Need.hpp"
-#include "./CreatureState.hpp"
-#include "./EvolutionStage.hpp"
+#include "Need.hpp"
+#include "CreatureState.hpp"
+#include "EvolutionStage.hpp"
 
 class Creature
 {
-private:
+protected:
     std::string name;
     Need hunger;
     Need cleanliness;
     Need happiness;
-    EvolutionStage stage;
+
+    explicit Creature(const std::string& name);
+    Creature(const Creature&) = default;   // utilisé par les formes évoluées
 
 public:
-    explicit Creature(const std::string& name = "James");
-    ~Creature() = default;
+    virtual ~Creature() = default;
+
     void update(float dt);
     void feed();
     void clean();
     void play(bool won);
 
     CreatureState getState() const;
+    float         averageNeeds() const;
 
-    void evolveTo(EvolutionStage s);
+    // Propres à chaque forme
+    virtual EvolutionStage getStage() const = 0;
+    virtual std::string    spriteName() const = 0;
+    virtual float          decayMultiplier() const;   // 1.0f par défaut
+
+    // Accesseurs
     const std::string& getName() const;
-    EvolutionStage     getStage() const;
     const Need&        getHunger() const;
     const Need&        getCleanliness() const;
     const Need&        getHappiness() const;
 };
 
-#endif
+#endif // CREATURE_HPP

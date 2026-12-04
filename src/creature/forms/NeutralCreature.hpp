@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "Creature.hpp"
+#include "../creature/Creature.hpp"
 
 class NeutralCreature : public Creature
 {

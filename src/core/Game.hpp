@@ -38,10 +38,8 @@ private:
     GameClock Clock_;
     DemoMode demo_;
     std::unique_ptr<MiniGame> miniGame_;
+    std::unique_ptr<Creature> creature_;   // remplace : Creature creature_;
+    void restart();
 };
-<<<<<<< HEAD
 
 #endif // GAME_HPP
-=======
-#endif 
->>>>>>> main

@@ -1,12 +1,14 @@
 #include "Game.hpp"
-#include "src/minigames/Chifoumi.hpp"
+#include "minigames/Chifoumi.hpp"
+#include "creature/forms/BabyCreature.hpp"
+#include <algorithm>
 #include <iostream>
 
-Game::Game() 
-    : title_("Mon jeu SFML"), 
-      currentScene_(Scene::MAIN), 
+Game::Game()
+    : title_("Mon jeu SFML"),
+      currentScene_(Scene::MAIN),
       window_(sf::VideoMode(800, 600), title_),
-      creature_("Jamesgoshi") 
+      creature_(std::make_unique<BabyCreature>("Jamesgoshi"))
 {
     window_.setFramerateLimit(60);
 
@@ -18,11 +20,20 @@ Game::Game()
 
 void Game::run() {
     while (window_.isOpen()) {
-        float dt = frameClock_.restart().asSeconds();
+        float realDt = frameClock_.restart().asSeconds();
+        realDt = std::min(realDt, 0.1f);   // évite un énorme saut si la fenêtre est figée
+
         handleEvents();
-        update(dt);
+        update(realDt);
         draw();
     }
+}
+
+void Game::restart() {
+    creature_ = std::make_unique<BabyCreature>(creature_->getName());
+    clock_.reset();
+    miniGame_.reset();
+    currentScene_ = Scene::MAIN;
 }
 
 void Game::handleEvents() {
@@ -31,12 +42,39 @@ void Game::handleEvents() {
         if (event.type == sf::Event::Closed) {
             window_.close();
         }
-        
-        if (event.type == sf::Event::MouseButtonPressed && 
+
+        // ----- Clavier : recommencer + touches de démo -----
+        if (event.type == sf::Event::KeyPressed) {
+            if (currentScene_ == Scene::GAME_OVER && event.key.code == sf::Keyboard::R) {
+                restart();
+                continue;
+            }
+
+            const bool demoWasActive = demo_.isActive();
+            const bool replaced = demo_.handleKey(event.key.code, clock_, creature_, evolution_);
+
+            if (demo_.isActive() != demoWasActive) {
+                audio_.playDemo(demo_.isActive());          // F1
+            }
+            if (replaced) {                                  // touches 1 à 4
+                if (creature_->getQuality() != EvolutionQuality::NONE) {
+                    audio_.playEvolution(creature_->getQuality());
+                }
+                if (currentScene_ == Scene::GAME_OVER) {
+                    currentScene_ = Scene::MAIN;             // retour bébé = nouvelle partie
+                }
+            }
+            continue;
+        }
+
+        // ----- Souris -----
+        if (event.type == sf::Event::MouseButtonPressed &&
             event.mouseButton.button == sf::Mouse::Left) {
 
+            if (currentScene_ == Scene::GAME_OVER) continue;
+
             sf::Vector2i pos(event.mouseButton.x, event.mouseButton.y);
-            
+
             if (currentScene_ == Scene::MINIGAME && miniGame_) {
                 miniGame_->handleClick(pos.x, pos.y);
                 audio_.play(Sfx::CLICK);
@@ -45,21 +83,21 @@ void Game::handleEvents() {
 
             switch (renderer_.buttonAt(pos)) {
                 case Button::FEED:
-                    creature_.feed();
+                    creature_->feed();
                     audio_.play(Sfx::FEED);
                     break;
 
                 case Button::CLEAN:
-                    creature_.clean();
+                    creature_->clean();
                     audio_.play(Sfx::CLEAN);
-                    break;  
+                    break;
 
                 case Button::PLAY:
                     currentScene_ = Scene::MINIGAME;
                     miniGame_ = std::make_unique<Chifoumi>(audio_);
                     audio_.play(Sfx::PLAY);
-                    break;  
-                
+                    break;
+
                 case Button::DEMO:
                     demo_.toggle();
                     audio_.playDemo(demo_.isActive());
@@ -73,43 +111,64 @@ void Game::handleEvents() {
     }
 }
 
-void Game::update(float dt) {
+void Game::update(float realDt) {
+    // La vitesse de l'horloge suit la démo à chaque frame :
+    // vitesse de démo si elle est active, vitesse normale (1) sinon.
+    demo_.accelerateTime(clock_);
 
-    if (demo_.isActive()) {
-        demo_.accelerateTime(clock_);
+    if (currentScene_ == Scene::GAME_OVER) {
+        return;                                  // plus rien ne vit
     }
-    float gameDt = dt * clock_.getSpeed();
-    clock_.tick(dt);
 
-    CreaturState Before = creature_.getState();
-    creature_.update(gameDt);
-    CreaturState After = creature_.getState();
+    // 1. Temps de jeu (accéléré par la démo, nul en pause)
+    const float gameDt = clock_.tick(realDt);
 
-    if (after != before) {
-        if (after == CreatureState::HUNGRY || after == CreatureState::DIRTY ||
-            after == CreatureSState::SICK || after == CreatureState::DYING) {
-            audio_.play(Sfx::ALERT);
-        } 
-        else if (after == CreatureState::HAPPY) {
-            audio_.play(Sfx::HAPPY);
+    // 2. La créature vit
+    const auto before = creature_->getStates();
+    creature_->update(gameDt);
+    const auto after = creature_->getStates();
+
+    // Sons d'alerte : seulement quand un état vient d'apparaître
+    auto appeared = [&](CreatureState s) { return after.count(s) && !before.count(s); };
+
+    if (appeared(CreatureState::HUNGRY) || appeared(CreatureState::DIRTY) ||
+        appeared(CreatureState::SICK)   || appeared(CreatureState::DYING)) {
+        audio_.play(Sfx::ALERT);
+    } else if (appeared(CreatureState::HAPPY)) {
+        audio_.play(Sfx::HAPPY);
+    }
+
+    // 3. Évolution éventuelle
+    if (auto next = evolution_.checkEvolution(*creature_, clock_)) {
+        creature_ = std::move(next);             // l'ancienne créature est détruite ici
+        audio_.playEvolution(creature_->getQuality());
+    }
+
+    // 4. Défaite
+    if (creature_->isDead()) {
+        currentScene_ = Scene::GAME_OVER;
+        miniGame_.reset();
+        audio_.playGameResult(false);
+        renderer_.showMessage("Perdu ! Appuie sur R pour recommencer");
+        return;
+    }
+
+    // 5. Mini-jeu (temps réel : il ne s'accélère pas avec la démo)
+    if (currentScene_ == Scene::MINIGAME && miniGame_) {
+        miniGame_->update(realDt);
+
+        if (miniGame_->isFinished()) {
+            const bool won = miniGame_->hasPlayerWon();
+            creature_->play(won);
+            audio_.playGameResult(won);
+
+            miniGame_.reset();
+            currentScene_ = Scene::MAIN;
         }
     }
 
-    EvolutionStage oldStage = creature_.getStage();
-    evolution_.checkEvolution(creature_, clock_);
-    EvolutionStage newStage = creature_.getStage();
-    if (newStage != oldStage) {
-        audio_.playEvolution(newStage);
-    }
-
-    if (currentScene_ == Scene::MINIGAME && miniGame_ && miniGame_->isFinished()) {
-        bool won = miniGame_->hasPlayerWon();
-        creature_.play(won);
-        audio_.playGameResult(won);
-
-        miniGame_.reset();
-        currentScene_ = Scene::MAIN;
-    }
+    // 6. Animations et affichage
+    renderer_.update(realDt, *creature_);
 }
 
 void Game::draw() {
@@ -119,9 +178,9 @@ void Game::draw() {
     if (currentScene_ == Scene::MINIGAME && miniGame_) {
         miniGame_->draw(window_);
     } else {
-        renderer_.drawCreature(window_, creature_);
-        renderer_.drawHUD(window_, creature_);
+        renderer_.drawCreature(window_, *creature_);
+        renderer_.drawHUD(window_, *creature_);
     }
-    
+
     window_.display();
 }

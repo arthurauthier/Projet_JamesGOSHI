@@ -13,6 +13,7 @@
 #include "src/graphics/Renderer.hpp"
 #include "src/audio/AudioManager.hpp"
 #include "src/demo/DemoMode.hpp"
+#include "src/core/Scene.hpp"
 
 enum class Scene { MAIN, MINIGAME };
 
@@ -37,6 +38,7 @@ private:
     Renderer renderer_;
     GameClock Clock_;
     DemoMode demo_;
+    Scene currentScene_;
     std::unique_ptr<MiniGame> miniGame_;
     std::unique_ptr<Creature> creature_;   // remplace : Creature creature_;
     void restart();

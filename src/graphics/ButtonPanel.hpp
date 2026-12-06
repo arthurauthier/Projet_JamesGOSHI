@@ -9,19 +9,22 @@
 #include "Button.hpp"
 #include "UiButton.hpp"
 
-// Rangée des 4 boutons de l'écran principal : Nourrir, Nettoyer, Jouer, Démo.
+// Boutons de l'écran principal et du menu de choix des mini-jeux.
 class ButtonPanel {
 public:
     ButtonPanel();
 
     void setFont(const sf::Font& font);
     void setEnabled(Button b, bool enabled);
+    void setGameChoiceMode(bool enabled);
 
     Button buttonAt(const sf::Vector2i& pos) const;   // Button::NONE si aucun
     void draw(sf::RenderTarget& w) const;
 
 private:
-    std::vector<UiButton> buttons_;
+    std::vector<UiButton> mainButtons_;
+    std::vector<UiButton> gameChoiceButtons_;
+    bool gameChoiceMode_ = false;
 };
 
 #endif // BUTTON_PANEL_HPP

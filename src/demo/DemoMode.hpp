@@ -13,21 +13,14 @@ class GameClock;
 class Creature;
 class EvolutionManager;
 
-// Mode démo : permet d'accélérer le temps et de modifier les besoins
-// à la volée pour montrer toutes les évolutions pendant la soutenance.
+// Mode démo : permet de modifier manuellement les besoins pour montrer
+// les différents états et évolutions pendant la soutenance.
 class DemoMode {
 public:
     DemoMode();
 
     void toggle();                    // active / désactive le mode démo
     bool isActive() const;
-
-    // Applique la vitesse de démo à l'horloge (ou la vitesse normale si inactif).
-    void accelerateTime(GameClock& clock) const;
-    void setTimeSpeed(GameClock& clock, float factor);
-
-    void setTime(GameClock& clock, float seconds);
-    void addToTime(GameClock& clock, float seconds);
 
     void setNeed(Creature& c, NeedType type, float value);
     void adjustNeed(Creature& c, NeedType type, float delta);
@@ -46,15 +39,10 @@ public:
                    const EvolutionManager& evolution);
 
 private:
-    static constexpr float NORMAL_SPEED   = 1.f;
-    static constexpr float DEFAULT_SPEED  = 60.f;     // 1 s réelle = 1 min de jeu
-    static constexpr float MAX_SPEED      = 3600.f;
-    static constexpr float TIME_STEP      = 60.f;     // saut de temps (secondes de jeu)
     static constexpr float NEED_STEP      = 20.f;     // variation d'un besoin
     static constexpr float FULL_NEED      = 100.f;    // besoins au maximum
 
-    bool  active_;
-    float timeSpeed_;
+    bool active_;
 };
 
 #endif // DEMO_MODE_HPP

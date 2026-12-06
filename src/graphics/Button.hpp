@@ -9,6 +9,9 @@ enum class Button {
     FEED,
     CLEAN,
     PLAY,
+    CHIFOUMI,
+    MORPION,
+    BACK,
     DEMO
 };
 

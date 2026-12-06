@@ -38,6 +38,9 @@ private:
     AudioManager audio_;
     DemoMode demo_;
     std::unique_ptr<MiniGame> miniGame_;
+    float lastChanceElapsed_ = 0.f;
+    bool lastChanceActive_ = false;
+    bool instantKillPending_ = false;
 };
 
 #endif // GAME_HPP

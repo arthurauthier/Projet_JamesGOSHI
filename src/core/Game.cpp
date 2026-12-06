@@ -6,6 +6,11 @@
 
 #include "../creature/forms/BabyCreature.hpp"
 #include "../minigames/Chifoumi.hpp"
+#include "../minigames/Morpion.hpp"
+
+namespace {
+    constexpr float LAST_CHANCE_DURATION = 3.f;
+}
 
 Game::Game()
     : title_("Mon jeu SFML"),
@@ -39,6 +44,9 @@ void Game::restart() {
     creature_ = std::make_unique<BabyCreature>(creature_->getName());
     clock_.reset();
     miniGame_.reset();
+    lastChanceElapsed_ = 0.f;
+    lastChanceActive_ = false;
+    instantKillPending_ = false;
     currentScene_ = Scene::MAIN;
     renderer_.showMessage("Nouvelle partie !");
 }
@@ -52,9 +60,18 @@ void Game::handleEvents() {
 
         // ----- Clavier : recommencer + touches de démo -----
         if (event.type == sf::Event::KeyPressed) {
+            if (event.key.code == sf::Keyboard::Escape) {
+                window_.close();
+                continue;
+            }
+
             if (currentScene_ == Scene::GAME_OVER && event.key.code == sf::Keyboard::R) {
                 restart();
                 continue;
+            }
+
+            if (demo_.isActive() && event.key.code == sf::Keyboard::K) {
+                instantKillPending_ = true;
             }
 
             const bool demoWasActive = demo_.isActive();
@@ -70,6 +87,9 @@ void Game::handleEvents() {
                 }
                 if (currentScene_ == Scene::GAME_OVER) {
                     currentScene_ = Scene::MAIN;             // retour bébé = nouvelle partie
+                    lastChanceElapsed_ = 0.f;
+                    lastChanceActive_ = false;
+                    instantKillPending_ = false;
                 }
             }
             continue;
@@ -102,11 +122,31 @@ void Game::handleEvents() {
                     break;
 
                 case Button::PLAY:
+                    renderer_.setGameChoiceMode(true);
+                    currentScene_ = Scene::GAME_SELECT;
+                    break;
+
+                case Button::CHIFOUMI:
                     miniGame_ = std::make_unique<Chifoumi>();
                     miniGame_->setFont(renderer_.getFont());
                     miniGame_->setSoundCallback([this](Sfx s) { audio_.play(s); });
                     currentScene_ = Scene::MINIGAME;
+                    renderer_.setGameChoiceMode(false);
                     audio_.play(Sfx::PLAY);
+                    break;
+
+                case Button::MORPION:
+                    miniGame_ = std::make_unique<Morpion>();
+                    miniGame_->setFont(renderer_.getFont());
+                    miniGame_->setSoundCallback([this](Sfx s) { audio_.play(s); });
+                    currentScene_ = Scene::MINIGAME;
+                    renderer_.setGameChoiceMode(false);
+                    audio_.play(Sfx::PLAY);
+                    break;
+
+                case Button::BACK:
+                    currentScene_ = Scene::MAIN;
+                    renderer_.setGameChoiceMode(false);
                     break;
 
                 case Button::DEMO:
@@ -124,10 +164,6 @@ void Game::handleEvents() {
 }
 
 void Game::update(float realDt) {
-    // La vitesse de l'horloge suit la démo à chaque frame :
-    // vitesse de démo si elle est active, vitesse normale (1) sinon.
-    demo_.accelerateTime(clock_);
-
     if (currentScene_ == Scene::GAME_OVER) {
         return;                                  // plus rien ne vit
     }
@@ -135,9 +171,9 @@ void Game::update(float realDt) {
     // 1. Temps de jeu (accéléré par la démo, nul en pause)
     const float gameDt = clock_.tick(realDt);
 
-    // 2. La créature vit
+    // 2. En mode démo, les besoins ne changent que par les actions du joueur.
     const auto before = creature_->getStates();
-    creature_->update(gameDt);
+    creature_->update(demo_.isActive() ? 0.f : gameDt);
     const auto after = creature_->getStates();
 
     // Sons d'alerte : seulement quand un état vient d'apparaître
@@ -156,14 +192,32 @@ void Game::update(float realDt) {
         creature_ = std::move(next);                // l'ancienne créature est détruite ici
     }
 
-    // 4. Défaite
+    // 4. Dernière chance : trois secondes réelles pour remonter un besoin.
     if (creature_->hasState(CreatureState::DYING)) {
-        currentScene_ = Scene::GAME_OVER;
-        miniGame_.reset();
-        audio_.playGameResult(false);
-        renderer_.showMessage("Perdu ! Appuie sur R pour recommencer");
-        return;
+        if (instantKillPending_) {
+            lastChanceElapsed_ = LAST_CHANCE_DURATION;
+        } else if (!lastChanceActive_) {
+            lastChanceActive_ = true;
+            lastChanceElapsed_ = 0.f;
+            renderer_.showMessage("Derniere chance ! Remonte au moins un besoin !");
+        } else {
+            lastChanceElapsed_ += realDt;
+        }
+
+        if (lastChanceElapsed_ >= LAST_CHANCE_DURATION) {
+            currentScene_ = Scene::GAME_OVER;
+            miniGame_.reset();
+            audio_.playGameResult(false);
+            renderer_.showMessage("Perdu ! Appuie sur R pour recommencer");
+            instantKillPending_ = false;
+            return;
+        }
+    } else if (lastChanceActive_) {
+        lastChanceActive_ = false;
+        lastChanceElapsed_ = 0.f;
+        renderer_.showMessage("Tu as sauve ta creature !");
     }
+    instantKillPending_ = false;
 
     // 5. Mini-jeu (temps réel : il ne s'accélère pas avec la démo)
     if (currentScene_ == Scene::MINIGAME && miniGame_) {
@@ -191,6 +245,8 @@ void Game::draw() {
 
     if (currentScene_ == Scene::MINIGAME && miniGame_) {
         miniGame_->draw(window_);
+    } else if (currentScene_ == Scene::GAME_SELECT) {
+        renderer_.drawGameSelection(window_);
     } else {
         renderer_.drawCreature(window_, *creature_);
         renderer_.drawHUD(window_, *creature_);

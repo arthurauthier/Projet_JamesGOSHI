@@ -28,12 +28,14 @@ public:
     void drawCreature(sf::RenderTarget& w, const Creature& c);
     void drawHUD(sf::RenderTarget& w, const Creature& c);
     void drawButtons(sf::RenderTarget& w);
+    void drawGameSelection(sf::RenderTarget& w);
     void drawGameOver(sf::RenderTarget& w);
 
     Button buttonAt(const sf::Vector2i& pos) const;
     void playAnimation(AnimationType a);
     void showMessage(const std::string& text);
     void setDemoActive(bool on);
+    void setGameChoiceMode(bool enabled);
 
     const sf::Font& getFont() const;
 

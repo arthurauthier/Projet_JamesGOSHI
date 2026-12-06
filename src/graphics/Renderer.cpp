@@ -34,8 +34,8 @@ namespace {
 bool Renderer::loadResources(const std::string& folder) {
     bool ok = true;
 
-    if (!font_.loadFromFile(folder + "/font.ttf")) {
-        std::cerr << "Police introuvable : " << folder << "/font.ttf\n";
+    if (!font_.loadFromFile(folder + "/fonts/font.ttf")) {
+        std::cerr << "Police introuvable : " << folder << "/fonts/font.ttf\n";
         ok = false;
     }
 
@@ -45,8 +45,9 @@ bool Renderer::loadResources(const std::string& folder) {
         "icon_sad", "icon_hungry", "icon_dirty", "icon_sick", "icon_dying"
     };
     for (const std::string& name : names) {
-        if (!textures_.load(name, folder + "/" + name + ".png")) {
-            std::cerr << "Image introuvable : " << folder << "/" << name << ".png\n";
+        const std::string path = folder + "/images/" + name + ".png";
+        if (!textures_.load(name, path)) {
+            std::cerr << "Image introuvable : " << path << "\n";
             ok = false;
         }
     }
@@ -168,6 +169,12 @@ void Renderer::drawButtons(sf::RenderTarget& w) {
     buttonPanel_.draw(w);
 }
 
+void Renderer::drawGameSelection(sf::RenderTarget& w) {
+    drawCenteredText(w, "Choisis un mini-jeu", WINDOW_W / 2.f, 230.f, 36, sf::Color::White);
+    drawCenteredText(w, "Clique sur le jeu auquel tu veux jouer", WINDOW_W / 2.f, 275.f, 20, sf::Color::White);
+    buttonPanel_.draw(w);
+}
+
 void Renderer::drawGameOver(sf::RenderTarget& w) {
     sf::RectangleShape overlay(sf::Vector2f(WINDOW_W, WINDOW_H));
     overlay.setFillColor(sf::Color(0, 0, 0, 160));
@@ -193,6 +200,10 @@ void Renderer::showMessage(const std::string& text) {
 
 void Renderer::setDemoActive(bool on) {
     demoActive_ = on;
+}
+
+void Renderer::setGameChoiceMode(bool enabled) {
+    buttonPanel_.setGameChoiceMode(enabled);
 }
 
 const sf::Font& Renderer::getFont() const {

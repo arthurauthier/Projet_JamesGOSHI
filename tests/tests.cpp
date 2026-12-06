@@ -1,7 +1,7 @@
 #include <cassert>
 #include <iostream>
-#include "core/Need.h"
-#include "core/GameClock.h"
+#include "creature/Need.hpp"
+#include "core/GameClock.hpp"
 
 void testNeedDecay() {
     Need n("faim", 1.0f, 50.0f);        // nom, decayRate, startValue
@@ -35,4 +35,9 @@ void lancerTests() {
     testNeedBornes();
     testGameClock();
     std::cout << "=== Tous les tests sont passes ! ===" << std::endl;
+}
+
+int main() {
+    lancerTests();
+    return 0;
 }

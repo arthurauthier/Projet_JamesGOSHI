@@ -39,3 +39,8 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/assets)
                 $<TARGET_FILE_DIR:Cesichi>/assets
     )
 endif()
+
+# --- Tests unitaires (n'ont pas besoin de SFML) ---
+add_executable(Tests tests/tests.cpp src/creature/Need.cpp src/core/GameClock.cpp)
+target_include_directories(Tests PRIVATE src)
+target_compile_options(Tests PRIVATE -Wall -Wextra -UNDEBUG)

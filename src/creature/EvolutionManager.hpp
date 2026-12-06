@@ -7,7 +7,7 @@
 
 #include "../creature/Creature.hpp"
 #include "../creature/EvolutionQuality.hpp"
-#include "GameClock.hpp"
+#include "../core/GameClock.hpp"
 
 // Décide quand et vers quelle forme la créature évolue.
 // Ne modifie jamais la créature : il en construit une nouvelle à sa place.

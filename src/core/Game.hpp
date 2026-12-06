@@ -12,7 +12,7 @@
 #include "../demo/DemoMode.hpp"
 #include "../graphics/Renderer.hpp"
 #include "../minigames/MiniGame.hpp"
-#include "EvolutionManager.hpp"
+#include "../creature/EvolutionManager.hpp"
 #include "GameClock.hpp"
 #include "Scene.hpp"
 

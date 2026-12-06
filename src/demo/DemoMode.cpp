@@ -3,13 +3,49 @@
 #include <algorithm>
 #include <utility>
 
-#include "../core/EvolutionManager.hpp"
+#include "../creature/EvolutionManager.hpp"
 #include "../core/GameClock.hpp"
 #include "../creature/Creature.hpp"
 #include "../creature/forms/BabyCreature.hpp"
 
-// ... constructeur, toggle, isActive, accelerateTime, setTimeSpeed,
-//     setTime, addToTime, setNeed, adjustNeed : inchangés ...
+DemoMode::DemoMode()
+    : active_(false), timeSpeed_(DEFAULT_SPEED)
+{
+}
+
+void DemoMode::toggle() {
+    active_ = !active_;
+}
+
+bool DemoMode::isActive() const {
+    return active_;
+}
+
+void DemoMode::accelerateTime(GameClock& clock) const {
+    clock.setSpeed(active_ ? timeSpeed_ : NORMAL_SPEED);
+}
+
+void DemoMode::setTimeSpeed(GameClock& clock, float factor) {
+    timeSpeed_ = std::clamp(factor, NORMAL_SPEED, MAX_SPEED);
+    if (active_) clock.setSpeed(timeSpeed_);
+}
+
+void DemoMode::setTime(GameClock& clock, float seconds) {
+    clock.setElapsed(seconds);
+}
+
+void DemoMode::addToTime(GameClock& clock, float seconds) {
+    clock.setElapsed(clock.getElapsed() + seconds);
+}
+
+void DemoMode::setNeed(Creature& c, NeedType type, float value) {
+    c.getNeed(type).setValue(value);
+}
+
+void DemoMode::adjustNeed(Creature& c, NeedType type, float delta) {
+    Need& n = c.getNeed(type);
+    n.setValue(n.getValue() + delta);
+}
 
 void DemoMode::setAllNeeds(Creature& c, float value) {
     setNeed(c, NeedType::HUNGER,      value);

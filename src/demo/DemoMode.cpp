@@ -1,9 +1,12 @@
-#include "demo/DemoMode.hpp"
-#include "core/GameClock.hpp"
-#include "creature/Creature.hpp"
-#include "creature/EvolutionManager.hpp"
-#include "creature/forms/BabyCreature.hpp"
+#include "DemoMode.hpp"
+
 #include <algorithm>
+#include <utility>
+
+#include "../core/EvolutionManager.hpp"
+#include "../core/GameClock.hpp"
+#include "../creature/Creature.hpp"
+#include "../creature/forms/BabyCreature.hpp"
 
 // ... constructeur, toggle, isActive, accelerateTime, setTimeSpeed,
 //     setTime, addToTime, setNeed, adjustNeed : inchangés ...
@@ -15,7 +18,7 @@ void DemoMode::setAllNeeds(Creature& c, float value) {
 }
 
 void DemoMode::kill(Creature& c) {
-    c.kill();
+    setAllNeeds(c, 0.f);   // les trois besoins vides = état DYING
 }
 
 bool DemoMode::forceForm(std::unique_ptr<Creature>& creature, EvolutionQuality target,
@@ -30,10 +33,13 @@ bool DemoMode::forceForm(std::unique_ptr<Creature>& creature, EvolutionQuality t
         return true;
     }
 
-    if (creature->isDead()) return false;   // seul le retour bébé permet de recommencer
+    if (creature->hasState(CreatureState::DYING)) return false;   // seul le retour bébé permet de recommencer
 
     // Bébé -> adulte, ou changement de caractère d'un adulte (besoins et nom conservés).
-    creature = evolution.createNextForm(*creature, target);
+    std::unique_ptr<Creature> next = evolution.createNextForm(*creature, target);
+    if (!next) return false;
+
+    creature = std::move(next);
     return true;
 }
 

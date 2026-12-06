@@ -4,32 +4,26 @@ project(Cesichi LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# --- SFML 2.6.1 : telechargee et compilee avec le projet ---
-include(FetchContent)
-set(BUILD_SHARED_LIBS OFF)   # liaison statique : pas de .so a installer
-FetchContent_Declare(
-    SFML
-    GIT_REPOSITORY https://github.com/SFML/SFML.git
-    GIT_TAG        2.6.1
-    GIT_SHALLOW    ON
-)
-FetchContent_MakeAvailable(SFML)
+# # --- SFML 2.x : celle du système si elle existe, sinon la 2.6.1 est téléchargée ---
+# find_package(SFML 2.5 COMPONENTS graphics window audio system QUIET)
+# if(NOT SFML_FOUND)
+#     message(STATUS "SFML 2.x introuvable : téléchargement de la 2.6.1")
+#     include(FetchContent)
+#     set(BUILD_SHARED_LIBS OFF)
+#     FetchContent_Declare(
+#         SFML
+#         GIT_REPOSITORY https://github.com/SFML/SFML.git
+#         GIT_TAG        2.6.1
+#         GIT_SHALLOW    ON
+#     )
+#     FetchContent_MakeAvailable(SFML)
+# endif()
 
-# --- Sources : tous les .cpp de src/ (CONFIGURE_DEPENDS detecte les nouveaux fichiers) ---
+# --- Sources : tous les .cpp de src/ ---
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_executable(Cesichi ${SOURCES})
 
-# --- Dossiers d'include : permet d'ecrire #include "Creature.hpp" sans le chemin ---
-target_include_directories(Cesichi PRIVATE
-    src
-    src/core
-    src/creature
-    src/creature/forms
-    src/minigames
-    src/graphics
-    src/audio
-    src/demo
-)
+target_include_directories(Cesichi PRIVATE src)
 
 target_link_libraries(Cesichi PRIVATE
     sfml-graphics sfml-window sfml-audio sfml-system
@@ -37,9 +31,11 @@ target_link_libraries(Cesichi PRIVATE
 
 target_compile_options(Cesichi PRIVATE -Wall -Wextra)
 
-# --- Copie des ressources a cote de l'executable apres chaque compilation ---
-add_custom_command(TARGET Cesichi POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_SOURCE_DIR}/assets
-            $<TARGET_FILE_DIR:Cesichi>/assets
-)
+# --- Copie des ressources à côté de l'exécutable (seulement si le dossier existe) ---
+if(EXISTS ${CMAKE_SOURCE_DIR}/assets)
+    add_custom_command(TARGET Cesichi POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                ${CMAKE_SOURCE_DIR}/assets
+                $<TARGET_FILE_DIR:Cesichi>/assets
+    )
+endif()

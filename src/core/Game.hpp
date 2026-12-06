@@ -2,24 +2,22 @@
 #define GAME_HPP
 
 #pragma once
+
 #include <SFML/Graphics.hpp>
-#include <string>
 #include <memory>
+#include <string>
 
-#include "src/core/GameClock.hpp"
-#include "src/creature/Creature.hpp"
-#include "src/creature/EvolutionManager.hpp"
-#include "src/minigames/MiniGame.hpp"
-#include "src/graphics/Renderer.hpp"
-#include "src/audio/AudioManager.hpp"
-#include "src/demo/DemoMode.hpp"
-#include "src/core/Scene.hpp"
-
-enum class Scene { MAIN, MINIGAME };
+#include "../audio/AudioManager.hpp"
+#include "../creature/Creature.hpp"
+#include "../demo/DemoMode.hpp"
+#include "../graphics/Renderer.hpp"
+#include "../minigames/MiniGame.hpp"
+#include "EvolutionManager.hpp"
+#include "GameClock.hpp"
+#include "Scene.hpp"
 
 class Game {
 public:
-
     Game();
     void run();
     void handleEvents();
@@ -27,21 +25,19 @@ public:
     void draw();
 
 private:
+    void restart();
 
     std::string title_;
     Scene currentScene_;
     sf::RenderWindow window_;
     sf::Clock frameClock_;
-
+    std::unique_ptr<Creature> creature_;
+    GameClock clock_;
     EvolutionManager evolution_;
-    AudioManager audio_;
     Renderer renderer_;
-    GameClock Clock_;
+    AudioManager audio_;
     DemoMode demo_;
-    Scene currentScene_;
     std::unique_ptr<MiniGame> miniGame_;
-    std::unique_ptr<Creature> creature_;   // remplace : Creature creature_;
-    void restart();
 };
 
 #endif // GAME_HPP

@@ -1,0 +1,15 @@
+#ifndef BUTTON_HPP
+#define BUTTON_HPP
+
+#pragma once
+
+// Boutons de l'écran principal.
+enum class Button {
+    NONE,
+    FEED,
+    CLEAN,
+    PLAY,
+    DEMO
+};
+
+#endif // BUTTON_HPP

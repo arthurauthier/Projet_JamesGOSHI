@@ -2,27 +2,26 @@
 #define AUDIO_MANAGER_HPP
 
 #pragma once
+
 #include <SFML/Audio.hpp>
+#include <cstddef>
 #include <map>
 #include <string>
 #include <vector>
 
-// Suppose qu'un fichier EvolutionStage.h définit :
-// enum class EvolutionStage { BABY, GOOD_FORM, NEUTRAL_FORM, BAD_FORM };
-#include "../creature/EvolutionStage.hpp"
-
-enum class Sfx { CLICK, FEED, CLEAN, PLAY, WIN, LOSE, DRAW, PLACE, ALERT, HAPPY, DEMO_ON, DEMO_OFF,
-                 EVOLUTION_GOOD, EVOLUTION_NEUTRAL, EVOLUTION_BAD };
+#include "Sfx.hpp"
+#include "../creature/EvolutionQuality.hpp"
 
 class AudioManager {
 public:
     AudioManager();
 
-    // Charge tous les fichiers .wav du dossier (ex : "sons/"). Retourne false si un fichier manque.
+    // Charge tous les fichiers .wav du dossier (ex : "assets/sons").
+    // Retourne false si un fichier manque.
     bool load(const std::string& folder);
 
     void play(Sfx s);
-    void playEvolution(EvolutionStage stage);
+    void playEvolution(EvolutionQuality q);
     void playGameResult(bool won);
     void playDemo(bool on);
 
@@ -31,7 +30,7 @@ public:
 
     void setMuted(bool m);
     bool isMuted() const { return muted_; }
-    void setVolume(float v); // 0 à 100
+    void setVolume(float v);   // 0 à 100
 
 private:
     std::map<Sfx, sf::SoundBuffer> buffers_;

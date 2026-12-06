@@ -1,4 +1,4 @@
-#include "../core/GameClock.hpp"
+#include "GameClock.hpp"
 #include <algorithm>
 
 GameClock::GameClock(float speed)
@@ -9,7 +9,7 @@ GameClock::GameClock(float speed)
 float GameClock::tick(float realDt) {
     if (paused_) return 0.f;
 
-    float gameDt = realDt * speed_;   // temps réel -> temps de jeu
+    float gameDt = std::max(0.f, realDt) * speed_;   // temps réel -> temps de jeu (jamais négatif)
     elapsed_ += gameDt;
     return gameDt;
 }

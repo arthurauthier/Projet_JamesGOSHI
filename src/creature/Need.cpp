@@ -1,4 +1,4 @@
-#include "../creature/Need.hpp"
+#include "Need.hpp"
 #include <algorithm>
 
 Need::Need(const std::string& name, float decayRate, float startValue)

@@ -1,5 +1,6 @@
 #include "AudioManager.hpp"
 #include <iostream>
+#include <algorithm>
 
 AudioManager::AudioManager() : pool_(8) {}
 
@@ -26,6 +27,7 @@ bool AudioManager::load(const std::string& folder) {
     for (const auto& [sfx, name] : files) {
         if (!buffers_[sfx].loadFromFile(folder + "/" + name)) {
             std::cerr << "Son introuvable : " << folder << "/" << name << "\n";
+            buffers_.erase(sfx);   // évite de jouer un buffer vide
             ok = false;
         }
     }
@@ -51,13 +53,27 @@ void AudioManager::play(Sfx s) {
     slot.play();
 }
 
-void AudioManager::playEvolution(EvolutionStage stage) {
-    switch (stage) {
-        case EvolutionStage::GOOD_FORM:    play(Sfx::EVOLUTION_GOOD);    break;
-        case EvolutionStage::NEUTRAL_FORM: play(Sfx::EVOLUTION_NEUTRAL); break;
-        case EvolutionStage::BAD_FORM:     play(Sfx::EVOLUTION_BAD);     break;
-        default: break; // BABY : pas de son d'évolution
+void AudioManager::playEvolution(EvolutionQuality q) {
+    switch (q) {
+        case EvolutionQuality::FAVORABLE:   play(Sfx::EVOLUTION_GOOD);    break;
+        case EvolutionQuality::NEUTRAL:     play(Sfx::EVOLUTION_NEUTRAL); break;
+        case EvolutionQuality::UNFAVORABLE: play(Sfx::EVOLUTION_BAD);     break;
+        case EvolutionQuality::NONE:        break;   // pas de son d'évolution
     }
+}
+
+void AudioManager::setMuted(bool m) {
+    muted_ = m;
+    if (muted_) {
+        music_.pause();
+    } else if (music_.getStatus() == sf::Music::Paused) {
+        music_.play();   // reprend seulement si elle était en pause
+    }
+}
+
+void AudioManager::setVolume(float v) {
+    volume_ = std::clamp(v, 0.f, 100.f);
+    music_.setVolume(volume_ * 0.5f);
 }
 
 void AudioManager::playGameResult(bool won) {
@@ -76,13 +92,3 @@ void AudioManager::stopMusic() {
     music_.stop();
 }
 
-void AudioManager::setMuted(bool m) {
-    muted_ = m;
-    if (muted_) music_.pause();
-    else startMusic();
-}
-
-void AudioManager::setVolume(float v) {
-    volume_ = std::min(100.f, std::max(0.f, v));
-    music_.setVolume(volume_ * 0.5f);
-}

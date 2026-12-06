@@ -1,8 +1,11 @@
 #include "Game.hpp"
-#include "minigames/Chifoumi.hpp"
-#include "creature/forms/BabyCreature.hpp"
+
 #include <algorithm>
 #include <iostream>
+#include <utility>
+
+#include "../creature/forms/BabyCreature.hpp"
+#include "../minigames/Chifoumi.hpp"
 
 Game::Game()
     : title_("Mon jeu SFML"),
@@ -12,6 +15,9 @@ Game::Game()
 {
     window_.setFramerateLimit(60);
 
+    if (!renderer_.loadResources("assets")) {
+        std::cerr << "Des images ou la police manquent : formes de remplacement utilisées.\n";
+    }
     if (!audio_.load("assets/sounds")) {
         std::cerr << "Erreur lors du chargement des sons.\n";
     }
@@ -34,6 +40,7 @@ void Game::restart() {
     clock_.reset();
     miniGame_.reset();
     currentScene_ = Scene::MAIN;
+    renderer_.showMessage("Nouvelle partie !");
 }
 
 void Game::handleEvents() {
@@ -55,6 +62,7 @@ void Game::handleEvents() {
 
             if (demo_.isActive() != demoWasActive) {
                 audio_.playDemo(demo_.isActive());          // F1
+                renderer_.setDemoActive(demo_.isActive());
             }
             if (replaced) {                                  // touches 1 à 4
                 if (creature_->getQuality() != EvolutionQuality::NONE) {
@@ -76,8 +84,7 @@ void Game::handleEvents() {
             sf::Vector2i pos(event.mouseButton.x, event.mouseButton.y);
 
             if (currentScene_ == Scene::MINIGAME && miniGame_) {
-                miniGame_->handleClick(pos.x, pos.y);
-                audio_.play(Sfx::CLICK);
+                miniGame_->handleClick(pos.x, pos.y);       // le mini-jeu joue ses propres sons
                 continue;
             }
 
@@ -85,22 +92,27 @@ void Game::handleEvents() {
                 case Button::FEED:
                     creature_->feed();
                     audio_.play(Sfx::FEED);
+                    renderer_.playAnimation(AnimationType::EATING);
                     break;
 
                 case Button::CLEAN:
                     creature_->clean();
                     audio_.play(Sfx::CLEAN);
+                    renderer_.playAnimation(AnimationType::WASHING);
                     break;
 
                 case Button::PLAY:
+                    miniGame_ = std::make_unique<Chifoumi>();
+                    miniGame_->setFont(renderer_.getFont());
+                    miniGame_->setSoundCallback([this](Sfx s) { audio_.play(s); });
                     currentScene_ = Scene::MINIGAME;
-                    miniGame_ = std::make_unique<Chifoumi>(audio_);
                     audio_.play(Sfx::PLAY);
                     break;
 
                 case Button::DEMO:
                     demo_.toggle();
                     audio_.playDemo(demo_.isActive());
+                    renderer_.setDemoActive(demo_.isActive());
                     break;
 
                 case Button::NONE:
@@ -138,14 +150,14 @@ void Game::update(float realDt) {
         audio_.play(Sfx::HAPPY);
     }
 
-    // 3. Évolution éventuelle
+    // 3. Évolution
     if (auto next = evolution_.checkEvolution(*creature_, clock_)) {
-        creature_ = std::move(next);             // l'ancienne créature est détruite ici
-        audio_.playEvolution(creature_->getQuality());
+        audio_.playEvolution(next->getQuality());   // avant le move : après, next est vide
+        creature_ = std::move(next);                // l'ancienne créature est détruite ici
     }
 
     // 4. Défaite
-    if (creature_->isDead()) {
+    if (creature_->hasState(CreatureState::DYING)) {
         currentScene_ = Scene::GAME_OVER;
         miniGame_.reset();
         audio_.playGameResult(false);
@@ -161,6 +173,8 @@ void Game::update(float realDt) {
             const bool won = miniGame_->hasPlayerWon();
             creature_->play(won);
             audio_.playGameResult(won);
+            renderer_.playAnimation(won ? AnimationType::PLAYING : AnimationType::SAD);
+            renderer_.showMessage(won ? "Bravo, on a gagné !" : "Dommage...");
 
             miniGame_.reset();
             currentScene_ = Scene::MAIN;
@@ -180,6 +194,9 @@ void Game::draw() {
     } else {
         renderer_.drawCreature(window_, *creature_);
         renderer_.drawHUD(window_, *creature_);
+        if (currentScene_ == Scene::MAIN) {
+            renderer_.drawButtons(window_);
+        }
     }
 
     window_.display();

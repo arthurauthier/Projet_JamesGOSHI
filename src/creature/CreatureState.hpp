@@ -1,6 +1,8 @@
 #ifndef CREATURESTATE_HPP
 #define CREATURESTATE_HPP
 
+#pragma once
+
 #include <string>
 
 enum class CreatureState

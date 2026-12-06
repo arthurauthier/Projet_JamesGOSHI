@@ -1,23 +1,18 @@
 #ifndef CREATURE_HPP
 #define CREATURE_HPP
 
+#pragma once
+
+#include <set>
 #include <string>
 
 #include "Need.hpp"
+#include "NeedType.hpp"
 #include "CreatureState.hpp"
 #include "EvolutionStage.hpp"
+#include "EvolutionQuality.hpp"
 
-class Creature
-{
-protected:
-    std::string name;
-    Need hunger;
-    Need cleanliness;
-    Need happiness;
-
-    explicit Creature(const std::string& name);
-    Creature(const Creature&) = default;   // utilisé par les formes évoluées
-
+class Creature {
 public:
     virtual ~Creature() = default;
 
@@ -26,19 +21,31 @@ public:
     void clean();
     void play(bool won);
 
-    CreatureState getState() const;
-    float         averageNeeds() const;
+    Need&       getNeed(NeedType type);
+    const Need& getNeed(NeedType type) const;
+
+    std::set<CreatureState> getStates() const;
+    bool  hasState(CreatureState s) const;
+    float averageNeeds() const;
+
+    const std::string& getName() const;
 
     // Propres à chaque forme
-    virtual EvolutionStage getStage() const = 0;
-    virtual std::string    spriteName() const = 0;
-    virtual float          decayMultiplier() const;   // 1.0f par défaut
+    virtual EvolutionStage   getStage() const = 0;
+    virtual EvolutionQuality getQuality() const = 0;
+    virtual std::string      spriteName() const = 0;
+    virtual float            nextEvolutionTime() const = 0;
+    virtual bool             canEvolve() const;        // false par défaut
+    virtual float            decayMultiplier() const;  // 1.0f par défaut
 
-    // Accesseurs
-    const std::string& getName() const;
-    const Need&        getHunger() const;
-    const Need&        getCleanliness() const;
-    const Need&        getHappiness() const;
+protected:
+    explicit Creature(const std::string& name);
+    Creature(const Creature&) = default;   // utilisé lors de l'évolution
+
+    std::string name_;
+    Need hunger_;
+    Need cleanliness_;
+    Need happiness_;
 };
 
 #endif // CREATURE_HPP

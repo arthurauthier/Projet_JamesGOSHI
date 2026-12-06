@@ -1,0 +1,213 @@
+#include "Renderer.hpp"
+
+#include <cmath>
+#include <iostream>
+#include <vector>
+
+#include "../core/Config.hpp"
+#include "Utf8.hpp"
+
+namespace {
+    constexpr float CREATURE_X        = WINDOW_W / 2.f;
+    constexpr float CREATURE_BASE_Y   = 410.f;    // position des "pieds"
+    constexpr float CREATURE_HEIGHT   = 200.f;    // hauteur affichée
+    constexpr float MESSAGE_DURATION  = 3.f;
+    constexpr float ANIMATION_LENGTH  = 1.2f;
+
+    sf::Color multiply(const sf::Color& a, const sf::Color& b) {
+        return sf::Color(static_cast<sf::Uint8>(a.r * b.r / 255),
+                         static_cast<sf::Uint8>(a.g * b.g / 255),
+                         static_cast<sf::Uint8>(a.b * b.b / 255));
+    }
+
+    // Couleur de la forme de remplacement quand l'image du sprite est absente
+    sf::Color placeholderColor(const Creature& c) {
+        if (c.getStage() == EvolutionStage::BABY) return sf::Color(250, 220, 90);
+        switch (c.getQuality()) {
+            case EvolutionQuality::FAVORABLE:   return sf::Color(110, 210, 120);
+            case EvolutionQuality::UNFAVORABLE: return sf::Color(170, 110, 200);
+            default:                            return sf::Color(130, 170, 220);
+        }
+    }
+}
+
+bool Renderer::loadResources(const std::string& folder) {
+    bool ok = true;
+
+    if (!font_.loadFromFile(folder + "/font.ttf")) {
+        std::cerr << "Police introuvable : " << folder << "/font.ttf\n";
+        ok = false;
+    }
+
+    const std::vector<std::string> names = {
+        "baby", "adult_good", "adult_neutral", "adult_bad", "sky",
+        "icon_happy", "icon_fed", "icon_clean", "icon_fit",
+        "icon_sad", "icon_hungry", "icon_dirty", "icon_sick", "icon_dying"
+    };
+    for (const std::string& name : names) {
+        if (!textures_.load(name, folder + "/" + name + ".png")) {
+            std::cerr << "Image introuvable : " << folder << "/" << name << ".png\n";
+            ok = false;
+        }
+    }
+
+    if (textures_.has("sky")) background_.setTexture(textures_.get("sky"));
+    hud_.setFont(font_);
+    hud_.setTextures(textures_);
+    buttonPanel_.setFont(font_);
+
+    currentSprite_.clear();   // force la mise à jour du sprite au prochain update()
+    return ok;
+}
+
+void Renderer::update(float dt, const Creature& c) {
+    time_ += dt;
+
+    if (messageTimer_ > 0.f) messageTimer_ -= dt;
+    if (animationTimer_ > 0.f) {
+        animationTimer_ -= dt;
+        if (animationTimer_ <= 0.f) currentAnimation_ = AnimationType::IDLE;
+    }
+
+    if (c.spriteName() != currentSprite_) refreshSprite(c.spriteName());
+    creatureSprite_.update(dt);
+}
+
+void Renderer::refreshSprite(const std::string& name) {
+    currentSprite_ = name;
+    hasCreatureTexture_ = textures_.has(name);
+    if (!hasCreatureTexture_) return;
+
+    // Planche d'images carrées alignées horizontalement ; une seule image sinon.
+    const sf::Texture& tex = textures_.get(name);
+    const int w = static_cast<int>(tex.getSize().x);
+    const int h = static_cast<int>(tex.getSize().y);
+    const int frameW = (h > 0 && w % h == 0) ? h : w;
+
+    creatureSprite_.setTexture(tex);
+    creatureSprite_.setFrames(w / frameW, frameW, h);
+    creatureSprite_.setScale(CREATURE_HEIGHT / static_cast<float>(h));
+}
+
+AnimationType Renderer::effectiveAnimation(const Creature& c) const {
+    if (currentAnimation_ != AnimationType::IDLE) return currentAnimation_;
+    if (c.hasState(CreatureState::SICK)) return AnimationType::SICK;
+    if (c.hasState(CreatureState::SAD))  return AnimationType::SAD;
+    return AnimationType::IDLE;
+}
+
+void Renderer::drawBackground(sf::RenderTarget& w) {
+    background_.draw(w);
+}
+
+void Renderer::drawCreature(sf::RenderTarget& w, const Creature& c) {
+    sf::Vector2f offset(0.f, 0.f);
+    sf::Color tint = sf::Color::White;
+
+    switch (effectiveAnimation(c)) {
+        case AnimationType::IDLE:
+            offset.y = std::sin(time_ * 2.f) * 4.f;
+            break;
+        case AnimationType::EATING:
+            offset.y = -std::fabs(std::sin(time_ * 10.f)) * 12.f;
+            break;
+        case AnimationType::WASHING:
+            offset.x = std::sin(time_ * 25.f) * 8.f;
+            break;
+        case AnimationType::PLAYING:
+            offset.y = -std::fabs(std::sin(time_ * 8.f)) * 30.f;
+            break;
+        case AnimationType::SAD:
+            tint = sf::Color(150, 150, 255);
+            break;
+        case AnimationType::SICK:
+            offset.x = std::sin(time_ * 30.f) * 3.f;
+            tint = sf::Color(150, 220, 150);
+            break;
+    }
+
+    const float x = CREATURE_X + offset.x;
+    const float y = CREATURE_BASE_Y + offset.y;
+
+    if (hasCreatureTexture_) {
+        creatureSprite_.setPosition(x, y);
+        creatureSprite_.setColor(tint);
+        creatureSprite_.draw(w);
+    } else {
+        sf::CircleShape body(80.f);
+        body.setOrigin(80.f, 160.f);   // bas du cercle = position des pieds
+        body.setPosition(x, y);
+        body.setFillColor(multiply(placeholderColor(c), tint));
+        w.draw(body);
+
+        for (float dx : {-25.f, 25.f}) {
+            sf::CircleShape eye(8.f);
+            eye.setOrigin(8.f, 8.f);
+            eye.setPosition(x + dx, y - 100.f);
+            eye.setFillColor(sf::Color::Black);
+            w.draw(eye);
+        }
+    }
+
+    const std::string stage = (c.getStage() == EvolutionStage::BABY) ? "Bébé" : "Adulte";
+    drawCenteredText(w, c.getName() + " - " + stage, CREATURE_X, 440.f, 20, sf::Color::White);
+}
+
+void Renderer::drawHUD(sf::RenderTarget& w, const Creature& c) {
+    hud_.update(c);
+    hud_.draw(w);
+
+    if (messageTimer_ > 0.f)
+        drawCenteredText(w, message_, WINDOW_W / 2.f, 480.f, 22, sf::Color::White);
+
+    if (demoActive_)
+        drawCenteredText(w, "MODE DÉMO", WINDOW_W / 2.f, 12.f, 20, sf::Color(255, 90, 90));
+}
+
+void Renderer::drawButtons(sf::RenderTarget& w) {
+    buttonPanel_.draw(w);
+}
+
+void Renderer::drawGameOver(sf::RenderTarget& w) {
+    sf::RectangleShape overlay(sf::Vector2f(WINDOW_W, WINDOW_H));
+    overlay.setFillColor(sf::Color(0, 0, 0, 160));
+    w.draw(overlay);
+
+    drawCenteredText(w, "Votre créature est morte...", WINDOW_W / 2.f, 260.f, 40, sf::Color::White);
+    drawCenteredText(w, "Entrée ou clic : recommencer", WINDOW_W / 2.f, 330.f, 22, sf::Color::White);
+}
+
+Button Renderer::buttonAt(const sf::Vector2i& pos) const {
+    return buttonPanel_.buttonAt(pos);
+}
+
+void Renderer::playAnimation(AnimationType a) {
+    currentAnimation_ = a;
+    animationTimer_ = (a == AnimationType::IDLE) ? 0.f : ANIMATION_LENGTH;
+}
+
+void Renderer::showMessage(const std::string& text) {
+    message_ = text;
+    messageTimer_ = MESSAGE_DURATION;
+}
+
+void Renderer::setDemoActive(bool on) {
+    demoActive_ = on;
+}
+
+const sf::Font& Renderer::getFont() const {
+    return font_;
+}
+
+void Renderer::drawCenteredText(sf::RenderTarget& w, const std::string& text,
+                                float x, float y, unsigned size, const sf::Color& color) const {
+    sf::Text t(utf8(text), font_, size);
+    t.setFillColor(color);
+    t.setOutlineColor(sf::Color::Black);
+    t.setOutlineThickness(2.f);
+
+    const sf::FloatRect b = t.getLocalBounds();
+    t.setOrigin(b.left + b.width / 2.f, b.top + b.height / 2.f);
+    t.setPosition(x, y);
+    w.draw(t);
+}

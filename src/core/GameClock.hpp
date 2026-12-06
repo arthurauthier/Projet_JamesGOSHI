@@ -1,9 +1,6 @@
 #ifndef GAME_CLOCK_HPP
 #define GAME_CLOCK_HPP
 
-#include <SFML/System.hpp>
-#include <algorithm>
-
 #pragma once
 
 // Horloge du jeu : mesure le temps "de jeu", qui peut s'écouler

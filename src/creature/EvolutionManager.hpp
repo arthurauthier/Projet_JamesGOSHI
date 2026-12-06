@@ -4,7 +4,7 @@
 #pragma once
 
 #include <memory>
-#include "creature/EvolutionQuality.hpp"
+#include "../creature/EvolutionQuality.hpp"
 
 class Creature;
 class GameClock;

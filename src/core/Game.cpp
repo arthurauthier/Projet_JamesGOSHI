@@ -13,10 +13,10 @@ namespace {
 }
 
 Game::Game()
-    : title_("Mon jeu SFML"),
+    : title_("JAMESgoshi"),
       currentScene_(Scene::MAIN),
       window_(sf::VideoMode(800, 600), title_),
-      creature_(std::make_unique<BabyCreature>("Jamesgoshi"))
+      creature_(std::make_unique<BabyCreature>("James"))
 {
     window_.setFramerateLimit(60);
 

@@ -10,7 +10,7 @@
 
 namespace {
     constexpr float CREATURE_X        = WINDOW_W / 2.f;
-    constexpr float CREATURE_BASE_Y   = 410.f;    // position des "pieds"
+    constexpr float CREATURE_BASE_Y   = 475.f;    // position des "pieds", sur la crête du fond
     constexpr float CREATURE_HEIGHT   = 200.f;    // hauteur affichée
     constexpr float MESSAGE_DURATION  = 3.f;
     constexpr float ANIMATION_LENGTH  = 1.2f;
@@ -31,8 +31,10 @@ namespace {
         }
     }
 
-    std::string deathSpriteName(EvolutionQuality quality) {
-        switch (quality) {
+    std::string deathSpriteName(const Creature& creature) {
+        if (creature.getStage() == EvolutionStage::BABY) return "baby_dead";
+
+        switch (creature.getQuality()) {
             case EvolutionQuality::FAVORABLE:   return "adult_good_dead";
             case EvolutionQuality::NEUTRAL:     return "adult_neutral_dead";
             case EvolutionQuality::UNFAVORABLE: return "adult_bad_dead";
@@ -51,7 +53,7 @@ bool Renderer::loadResources(const std::string& folder) {
     }
 
     const std::vector<std::string> names = {
-        "baby", "adult_good", "adult_neutral", "adult_bad", "sky",
+        "baby", "adult_good", "adult_neutral", "adult_bad", "sky", "sky_sunset", "sky_night",
         "icon_happy", "icon_fed", "icon_clean", "icon_fit",
         "icon_sad", "icon_hungry", "icon_dirty", "icon_sick", "icon_dying"
     };
@@ -67,12 +69,18 @@ bool Renderer::loadResources(const std::string& folder) {
     const std::vector<std::pair<std::string, std::string>> deathSprites = {
         {"adult_good_dead", "adult_good_dead.png"},
         {"adult_neutral_dead", "adult_neutral_dead.png"},
-        {"adult_bad_dead", "adult_bad_dead.png"}
+        {"adult_bad_dead", "adult_bad_dead.png"},
+        {"baby_dead", "adult_neutral_dead.png"}
     };
     for (const auto& sprite : deathSprites)
         textures_.load(sprite.first, folder + "/images/" + sprite.second);
 
-    if (textures_.has("sky")) background_.setTexture(textures_.get("sky"));
+    if (textures_.has("sky")) {
+        background_.setTextures(
+            textures_.get("sky"),
+            textures_.has("sky_sunset") ? &textures_.get("sky_sunset") : nullptr,
+            textures_.has("sky_night") ? &textures_.get("sky_night") : nullptr);
+    }
     hud_.setFont(font_);
     hud_.setTextures(textures_);
     buttonPanel_.setFont(font_);
@@ -83,6 +91,7 @@ bool Renderer::loadResources(const std::string& folder) {
 
 void Renderer::update(float dt, const Creature& c) {
     time_ += dt;
+    background_.updateTime(time_);
 
     if (messageTimer_ > 0.f) messageTimer_ -= dt;
     if (animationTimer_ > 0.f) {
@@ -92,7 +101,7 @@ void Renderer::update(float dt, const Creature& c) {
 
     std::string spriteName = c.spriteName();
     if (c.hasState(CreatureState::DYING)) {
-        const std::string deadSprite = deathSpriteName(c.getQuality());
+        const std::string deadSprite = deathSpriteName(c);
         if (!deadSprite.empty() && textures_.has(deadSprite)) spriteName = deadSprite;
     }
     if (spriteName != currentSprite_) refreshSprite(spriteName);
@@ -112,7 +121,8 @@ void Renderer::refreshSprite(const std::string& name) {
 
     creatureSprite_.setTexture(tex);
     creatureSprite_.setFrames(w / frameW, frameW, h);
-    creatureSprite_.setScale(CREATURE_HEIGHT / static_cast<float>(h));
+    const float displayedHeight = (name == "baby_dead") ? CREATURE_HEIGHT * 0.65f : CREATURE_HEIGHT;
+    creatureSprite_.setScale(displayedHeight / static_cast<float>(h));
 }
 
 AnimationType Renderer::effectiveAnimation(const Creature& c) const {
@@ -131,7 +141,7 @@ void Renderer::drawBackground(sf::RenderTarget& w) {
 void Renderer::drawCreature(sf::RenderTarget& w, const Creature& c) {
     std::string spriteName = c.spriteName();
     if (c.hasState(CreatureState::DYING)) {
-        const std::string deadSprite = deathSpriteName(c.getQuality());
+        const std::string deadSprite = deathSpriteName(c);
         if (!deadSprite.empty() && textures_.has(deadSprite)) spriteName = deadSprite;
     }
     if (spriteName != currentSprite_) refreshSprite(spriteName);
@@ -153,11 +163,8 @@ void Renderer::drawCreature(sf::RenderTarget& w, const Creature& c) {
             offset.y = -std::fabs(std::sin(time_ * 8.f)) * 30.f;
             break;
         case AnimationType::SAD:
-            tint = sf::Color(150, 150, 255);
-            break;
         case AnimationType::SICK:
-            offset.x = std::sin(time_ * 30.f) * 3.f;
-            tint = sf::Color(150, 220, 150);
+            // Les états triste et malade gardent les couleurs d'origine du sprite.
             break;
     }
 
@@ -185,7 +192,7 @@ void Renderer::drawCreature(sf::RenderTarget& w, const Creature& c) {
     }
 
     const std::string stage = (c.getStage() == EvolutionStage::BABY) ? "Bébé" : "Adulte";
-    drawCenteredText(w, c.getName() + " - " + stage, CREATURE_X, 440.f, 20, sf::Color::White);
+    drawCenteredText(w, c.getName() + " - " + stage, CREATURE_X, 500.f, 20, sf::Color::White);
 }
 
 void Renderer::drawHUD(sf::RenderTarget& w, const Creature& c) {
@@ -193,7 +200,7 @@ void Renderer::drawHUD(sf::RenderTarget& w, const Creature& c) {
     hud_.draw(w);
 
     if (messageTimer_ > 0.f)
-        drawCenteredText(w, message_, WINDOW_W / 2.f, 480.f, 22, sf::Color::White);
+        drawCenteredText(w, message_, WINDOW_W / 2.f, 555.f, 22, sf::Color::White);
 
     if (demoActive_)
         drawCenteredText(w, "MODE DÉMO", WINDOW_W / 2.f, 12.f, 20, sf::Color(255, 90, 90));

@@ -1,0 +1,415 @@
+classDiagram
+class Game {
+  -string title
+  -Scene currentScene
+  -RenderWindow window
+  -Clock frameClock
+  -unique_ptr~Creature~ creature
+  -GameClock clock
+  -EvolutionManager evolution
+  -Renderer renderer
+  -AudioManager audio
+  -DemoMode demo
+  -unique_ptr~MiniGame~ miniGame
+  +Game()
+  +run()
+  +handleEvents()
+  +update(float dt)
+  +draw()
+  -startMiniGame()
+  -finishMiniGame()
+  -checkGameOver()
+  -restart()
+}
+class Scene {
+  <<enumeration>>
+  MAIN
+  MINIGAME
+  GAME_OVER
+}
+class GameClock {
+  -float elapsed
+  -float speed
+  -bool paused
+  +GameClock(float speed)
+  +tick(float realDt) float
+  +setSpeed(float speed)
+  +getSpeed() float
+  +setElapsed(float seconds)
+  +getElapsed() float
+  +pause()
+  +resume()
+  +isPaused() bool
+  +reset()
+}
+class Creature {
+  <<abstract>>
+  #string name_
+  #Need hunger_
+  #Need cleanliness_
+  #Need happiness_
+  #bool dead_
+  +Creature(string name)
+  +Creature(Creature other)
+  +update(float dt)
+  +feed()
+  +clean()
+  +play(bool won)
+  +kill()
+  +isDead() bool
+  +getNeed(NeedType type) Need
+  +getStates() set~CreatureState~
+  +hasState(CreatureState s) bool
+  +averageNeeds() float
+  +getName() string
+  +canEvolve() bool
+  +decayMultiplier() float
+  +getStage() EvolutionStage*
+  +getQuality() EvolutionQuality*
+  +spriteName() string*
+  +nextEvolutionTime() float*
+}
+class BabyCreature {
+  +BabyCreature(string name)
+  +getStage() EvolutionStage
+  +getQuality() EvolutionQuality
+  +spriteName() string
+  +nextEvolutionTime() float
+  +canEvolve() bool
+}
+class AdultCreature {
+  <<abstract>>
+  +AdultCreature(Creature other)
+  +getStage() EvolutionStage
+  +nextEvolutionTime() float
+  +canEvolve() bool
+}
+class FavorableAdult {
+  +getQuality() EvolutionQuality
+  +spriteName() string
+  +decayMultiplier() float
+}
+class NeutralAdult {
+  +getQuality() EvolutionQuality
+  +spriteName() string
+}
+class UnfavorableAdult {
+  +getQuality() EvolutionQuality
+  +spriteName() string
+  +decayMultiplier() float
+}
+class EvolutionManager {
+  +checkEvolution(Creature c, GameClock clock) unique_ptr~Creature~
+  +createNextForm(Creature c, EvolutionQuality q) unique_ptr~Creature~
+  -isEvolutionDue(Creature c, GameClock clock) bool
+  -evaluateQuality(Creature c) EvolutionQuality
+}
+class DemoMode {
+  -bool active
+  -float timeSpeed
+  +toggle()
+  +isActive() bool
+  +accelerateTime(GameClock clock)
+  +setTimeSpeed(GameClock clock, float factor)
+  +setTime(GameClock clock, float seconds)
+  +addToTime(GameClock clock, float seconds)
+  +setNeed(Creature c, NeedType type, float value)
+  +adjustNeed(Creature c, NeedType type, float delta)
+  +resetToBaby(unique_ptr~Creature~ c)
+  +forceEvolution(unique_ptr~Creature~ c, EvolutionQuality q, EvolutionManager em)
+  +killCreature(Creature c)
+  +handleKey(Key k, GameClock clock, unique_ptr~Creature~ c, EvolutionManager em)
+}
+class Need {
+  -string name_
+  -float value_
+  -float decayRate_
+  -float MAX_VALUE$
+  -float LOW_THRESHOLD$
+  -float HIGH_THRESHOLD$
+  +Need(string name, float decayRate, float startValue)
+  +decay(float dt)
+  +increase(float amount)
+  +setValue(float v)
+  +getValue() float
+  +getRatio() float
+  +getName() string
+  +isAlmostFull() bool
+  +isAlmostEmpty() bool
+  +isEmpty() bool
+}
+class EvolutionStage {
+  <<enumeration>>
+  BABY
+  ADULT
+}
+class EvolutionQuality {
+  <<enumeration>>
+  NONE
+  FAVORABLE
+  NEUTRAL
+  UNFAVORABLE
+}
+class CreatureState {
+  <<enumeration>>
+  HAPPY
+  FED
+  CLEAN
+  FIT
+  SAD
+  HUNGRY
+  DIRTY
+  SICK
+  DYING
+}
+class NeedType {
+  <<enumeration>>
+  HUNGER
+  CLEANLINESS
+  HAPPINESS
+}
+class Renderer {
+  -TextureManager textures
+  -Font font
+  -Background background
+  -AnimatedSprite creatureSprite
+  -HUD hud
+  -ButtonPanel buttonPanel
+  -string currentSprite
+  -AnimationType currentAnimation
+  -string message
+  -float messageTimer
+  +loadResources(string folder) bool
+  +update(float dt, Creature c)
+  +drawBackground(Window w)
+  +drawCreature(Window w, Creature c)
+  +drawHUD(Window w, Creature c)
+  +drawButtons(Window w)
+  +drawGameOver(Window w)
+  +buttonAt(Vector2i pos) Button
+  +playAnimation(AnimationType a)
+  +showMessage(string text)
+}
+class TextureManager {
+  -map~string, Texture~ textures
+  +load(string name, string path) bool
+  +has(string name) bool
+  +get(string name) Texture
+}
+class Background {
+  -Sprite sky
+  -RectangleShape ground
+  +setTexture(Texture t)
+  +draw(Window w)
+}
+class AnimatedSprite {
+  -Sprite sprite
+  -vector~IntRect~ frames
+  -int currentFrame
+  -float frameDuration
+  -float timer
+  -bool looping
+  -bool finished
+  +setTexture(Texture t)
+  +setFrames(int count, int frameW, int frameH)
+  +setLooping(bool l)
+  +setPosition(float x, float y)
+  +update(float dt)
+  +isFinished() bool
+  +draw(Window w)
+}
+class HUD {
+  -vector~NeedBar~ bars
+  -StateIconPanel stateIcons
+  +update(Creature c)
+  +draw(Window w)
+}
+class NeedBar {
+  -string label
+  -NeedType type
+  -RectangleShape back
+  -RectangleShape fill
+  -Text text
+  +setRatio(float r)
+  +setPosition(float x, float y)
+  +draw(Window w)
+}
+class StateIconPanel {
+  -map~CreatureState, Sprite~ icons
+  -vector~CreatureState~ active
+  +setStates(set~CreatureState~ s)
+  +draw(Window w)
+}
+class ButtonPanel {
+  -vector~UiButton~ buttons
+  +buttonAt(Vector2i pos) Button
+  +setEnabled(Button b, bool enabled)
+  +draw(Window w)
+}
+class UiButton {
+  -Button type
+  -RectangleShape shape
+  -Text label
+  -bool enabled
+  +contains(Vector2i pos) bool
+  +getType() Button
+  +draw(Window w)
+}
+class Button {
+  <<enumeration>>
+  NONE
+  FEED
+  CLEAN
+  PLAY
+  DEMO
+}
+class AnimationType {
+  <<enumeration>>
+  IDLE
+  EATING
+  WASHING
+  PLAYING
+  SAD
+  SICK
+}
+class AudioManager {
+  -map~Sfx, SoundBuffer~ buffers
+  -vector~Sound~ pool
+  -Music music
+  -bool muted
+  -float volume
+  +load(string folder) bool
+  +play(Sfx s)
+  +playEvolution(EvolutionQuality q)
+  +playGameResult(bool won)
+  +playDemo(bool on)
+  +startMusic()
+  +stopMusic()
+  +setMuted(bool m)
+  +setVolume(float v)
+}
+class Sfx {
+  <<enumeration>>
+  CLICK
+  FEED
+  CLEAN
+  PLAY
+  WIN
+  LOSE
+  DRAW
+  PLACE
+  ALERT
+  HAPPY
+  DEMO_ON
+  DEMO_OFF
+  EVOLUTION_GOOD
+  EVOLUTION_NEUTRAL
+  EVOLUTION_BAD
+}
+class MiniGame {
+  <<abstract>>
+  +handleClick(int x, int y)*
+  +update(float dt)*
+  +isFinished() bool*
+  +hasPlayerWon() bool*
+  +draw(Window w)*
+}
+class Chifoumi {
+  -Choice playerChoice
+  -Choice computerChoice
+  -vector~UiButton~ choiceButtons
+  -string resultText
+  -bool finished
+  -bool playerWon
+  +handleClick(int x, int y)
+  +update(float dt)
+  +isFinished() bool
+  +hasPlayerWon() bool
+  +draw(Window w)
+  -playRound(Choice c)
+  -decide(Choice a, Choice b) int
+}
+class Morpion {
+  -vector~Cell~ grid
+  -bool playerTurn
+  -bool finished
+  -bool playerWon
+  +handleClick(int x, int y)
+  +update(float dt)
+  +isFinished() bool
+  +hasPlayerWon() bool
+  +draw(Window w)
+  -checkWinner() Cell
+  -computerMove()
+}
+class Choice {
+  <<enumeration>>
+  ROCK
+  PAPER
+  SCISSORS
+}
+class Cell {
+  <<enumeration>>
+  EMPTY
+  PLAYER
+  COMPUTER
+}
+
+Game ..> Scene
+Game *-- "1" Creature : creature courante
+Game *-- GameClock
+Game *-- EvolutionManager
+Game *-- Renderer
+Game *-- AudioManager
+Game *-- DemoMode
+Game o-- "0..1" MiniGame : mini-jeu en cours
+
+Creature *-- "3" Need
+Creature <|-- BabyCreature
+Creature <|-- AdultCreature
+AdultCreature <|-- FavorableAdult
+AdultCreature <|-- NeutralAdult
+AdultCreature <|-- UnfavorableAdult
+Creature ..> NeedType
+Creature ..> CreatureState
+Creature ..> EvolutionStage
+Creature ..> EvolutionQuality
+
+EvolutionManager ..> Creature : examine puis remplace
+EvolutionManager ..> BabyCreature : bebe vers adulte
+EvolutionManager ..> AdultCreature : cree la forme adulte
+EvolutionManager ..> EvolutionQuality
+EvolutionManager ..> GameClock
+
+DemoMode ..> GameClock : accelere et modifie le temps
+DemoMode ..> Creature : modifie les besoins, tue
+DemoMode ..> EvolutionManager : force l'evolution
+DemoMode ..> EvolutionQuality
+DemoMode ..> NeedType
+
+Renderer *-- TextureManager
+Renderer *-- Background
+Renderer *-- AnimatedSprite
+Renderer *-- HUD
+Renderer *-- ButtonPanel
+Renderer ..> Creature : lit sans modifier
+Renderer ..> Button
+Renderer ..> AnimationType
+HUD *-- "3" NeedBar
+HUD *-- StateIconPanel
+HUD ..> Creature
+ButtonPanel *-- "4" UiButton
+ButtonPanel ..> Button
+UiButton ..> Button
+NeedBar ..> NeedType
+StateIconPanel ..> CreatureState
+AnimatedSprite ..> TextureManager : utilise les textures
+
+MiniGame <|-- Chifoumi
+MiniGame <|-- Morpion : bonus
+Chifoumi *-- "3" UiButton
+Chifoumi ..> Choice
+Morpion ..> Cell
+
+AudioManager ..> Sfx
+AudioManager ..> EvolutionQuality

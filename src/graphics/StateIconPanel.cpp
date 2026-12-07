@@ -84,7 +84,11 @@ void StateIconPanel::setTextures(const TextureManager& textures) {
 }
 
 void StateIconPanel::setStates(const std::set<CreatureState>& s) {
-    active_.assign(s.begin(), s.end());
+    active_.clear();
+    for (CreatureState state : s) {
+        if (state != CreatureState::SICK)
+            active_.push_back(state);
+    }
 }
 
 void StateIconPanel::draw(sf::RenderTarget& w) const {

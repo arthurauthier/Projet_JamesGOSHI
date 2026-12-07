@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <iostream>
+#include <utility>
 #include <vector>
 
 #include "../core/Config.hpp"
@@ -29,6 +30,16 @@ namespace {
             default:                            return sf::Color(130, 170, 220);
         }
     }
+
+    std::string deathSpriteName(EvolutionQuality quality) {
+        switch (quality) {
+            case EvolutionQuality::FAVORABLE:   return "adult_good_dead";
+            case EvolutionQuality::NEUTRAL:     return "adult_neutral_dead";
+            case EvolutionQuality::UNFAVORABLE: return "adult_bad_dead";
+            case EvolutionQuality::NONE:        return "";
+        }
+        return "";
+    }
 }
 
 bool Renderer::loadResources(const std::string& folder) {
@@ -52,6 +63,15 @@ bool Renderer::loadResources(const std::string& folder) {
         }
     }
 
+    // Variantes facultatives : une image de mort par qualité d'adulte.
+    const std::vector<std::pair<std::string, std::string>> deathSprites = {
+        {"adult_good_dead", "adult_good_dead.png"},
+        {"adult_neutral_dead", "adult_neutral_dead.png"},
+        {"adult_bad_dead", "adult_bad_dead.png"}
+    };
+    for (const auto& sprite : deathSprites)
+        textures_.load(sprite.first, folder + "/images/" + sprite.second);
+
     if (textures_.has("sky")) background_.setTexture(textures_.get("sky"));
     hud_.setFont(font_);
     hud_.setTextures(textures_);
@@ -70,7 +90,12 @@ void Renderer::update(float dt, const Creature& c) {
         if (animationTimer_ <= 0.f) currentAnimation_ = AnimationType::IDLE;
     }
 
-    if (c.spriteName() != currentSprite_) refreshSprite(c.spriteName());
+    std::string spriteName = c.spriteName();
+    if (c.hasState(CreatureState::DYING)) {
+        const std::string deadSprite = deathSpriteName(c.getQuality());
+        if (!deadSprite.empty() && textures_.has(deadSprite)) spriteName = deadSprite;
+    }
+    if (spriteName != currentSprite_) refreshSprite(spriteName);
     creatureSprite_.update(dt);
 }
 
@@ -92,7 +117,9 @@ void Renderer::refreshSprite(const std::string& name) {
 
 AnimationType Renderer::effectiveAnimation(const Creature& c) const {
     if (currentAnimation_ != AnimationType::IDLE) return currentAnimation_;
-    if (c.hasState(CreatureState::SICK)) return AnimationType::SICK;
+    // La maladie et la mort n'appliquent aucun effet visuel au sprite.
+    if (c.hasState(CreatureState::DYING) || c.hasState(CreatureState::SICK))
+        return AnimationType::IDLE;
     if (c.hasState(CreatureState::SAD))  return AnimationType::SAD;
     return AnimationType::IDLE;
 }
@@ -102,6 +129,13 @@ void Renderer::drawBackground(sf::RenderTarget& w) {
 }
 
 void Renderer::drawCreature(sf::RenderTarget& w, const Creature& c) {
+    std::string spriteName = c.spriteName();
+    if (c.hasState(CreatureState::DYING)) {
+        const std::string deadSprite = deathSpriteName(c.getQuality());
+        if (!deadSprite.empty() && textures_.has(deadSprite)) spriteName = deadSprite;
+    }
+    if (spriteName != currentSprite_) refreshSprite(spriteName);
+
     sf::Vector2f offset(0.f, 0.f);
     sf::Color tint = sf::Color::White;
 

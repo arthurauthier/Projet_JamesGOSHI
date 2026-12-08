@@ -98,6 +98,8 @@ bool DemoMode::handleKey(sf::Keyboard::Key k, GameClock& clock,
         case Key::Numpad3: return forceForm(creature, EvolutionQuality::NEUTRAL,     clock, evolution);
         case Key::Num4:
         case Key::Numpad4: return forceForm(creature, EvolutionQuality::UNFAVORABLE, clock, evolution);
+        case Key::Num5:
+        case Key::Numpad5: return forceForm(creature, evolution.evaluateQuality(c), clock, evolution);
 
         default: break;
     }

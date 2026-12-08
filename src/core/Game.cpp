@@ -61,7 +61,12 @@ void Game::handleEvents() {
         // ----- Clavier : recommencer + touches de démo -----
         if (event.type == sf::Event::KeyPressed) {
             if (event.key.code == sf::Keyboard::Escape) {
-                window_.close();
+                if (currentScene_ == Scene::DEMO_HELP) {
+                    currentScene_ = Scene::MAIN;
+                    renderer_.setDemoHelpMode(false);
+                } else {
+                    window_.close();
+                }
                 continue;
             }
 
@@ -80,8 +85,12 @@ void Game::handleEvents() {
             if (demo_.isActive() != demoWasActive) {
                 audio_.playDemo(demo_.isActive());          // F1
                 renderer_.setDemoActive(demo_.isActive());
+                if (!demo_.isActive() && currentScene_ == Scene::DEMO_HELP) {
+                    currentScene_ = Scene::MAIN;
+                    renderer_.setDemoHelpMode(false);
+                }
             }
-            if (replaced) {                                  // touches 1 à 4
+            if (replaced) {                                  // touches 1 à 5
                 if (creature_->getQuality() != EvolutionQuality::NONE) {
                     audio_.playEvolution(creature_->getQuality());
                 }
@@ -101,7 +110,8 @@ void Game::handleEvents() {
 
             if (currentScene_ == Scene::GAME_OVER) continue;
 
-            sf::Vector2i pos(event.mouseButton.x, event.mouseButton.y);
+            const sf::Vector2i pixelPos(event.mouseButton.x, event.mouseButton.y);
+            const sf::Vector2i pos = static_cast<sf::Vector2i>(window_.mapPixelToCoords(pixelPos));
 
             if (currentScene_ == Scene::MINIGAME && miniGame_) {
                 miniGame_->handleClick(pos.x, pos.y);       // le mini-jeu joue ses propres sons
@@ -145,14 +155,26 @@ void Game::handleEvents() {
                     break;
 
                 case Button::BACK:
-                    currentScene_ = Scene::MAIN;
-                    renderer_.setGameChoiceMode(false);
+                    if (currentScene_ == Scene::DEMO_HELP) {
+                        currentScene_ = Scene::MAIN;
+                        renderer_.setDemoHelpMode(false);
+                    } else {
+                        currentScene_ = Scene::MAIN;
+                        renderer_.setGameChoiceMode(false);
+                    }
                     break;
 
                 case Button::DEMO:
                     demo_.toggle();
                     audio_.playDemo(demo_.isActive());
                     renderer_.setDemoActive(demo_.isActive());
+                    break;
+
+                case Button::SHORTCUTS:
+                    if (demo_.isActive()) {
+                        currentScene_ = Scene::DEMO_HELP;
+                        renderer_.setDemoHelpMode(true);
+                    }
                     break;
 
                 case Button::NONE:
@@ -171,9 +193,10 @@ void Game::update(float realDt) {
     // 1. Temps de jeu (accéléré par la démo, nul en pause)
     const float gameDt = clock_.tick(realDt);
 
-    // 2. En mode démo, les besoins ne changent que par les actions du joueur.
+    // 2. En mode démo ou pendant un mini-jeu, les besoins ne décroissent pas.
     const auto before = creature_->getStates();
-    creature_->update(demo_.isActive() ? 0.f : gameDt);
+    const bool pauseNeeds = demo_.isActive() || currentScene_ == Scene::MINIGAME;
+    creature_->update(pauseNeeds ? 0.f : gameDt);
     const auto after = creature_->getStates();
 
     // Sons d'alerte : seulement quand un état vient d'apparaître
@@ -243,7 +266,9 @@ void Game::draw() {
     window_.clear();
     renderer_.drawBackground(window_);
 
-    if (currentScene_ == Scene::MINIGAME && miniGame_) {
+    if (currentScene_ == Scene::DEMO_HELP) {
+        renderer_.drawDemoHelp(window_);
+    } else if (currentScene_ == Scene::MINIGAME && miniGame_) {
         miniGame_->draw(window_);
     } else if (currentScene_ == Scene::GAME_SELECT) {
         renderer_.drawGameSelection(window_);

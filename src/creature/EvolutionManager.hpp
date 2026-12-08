@@ -16,10 +16,10 @@ public:
     // Renvoie la forme suivante si l'évolution est due, nullptr sinon.
     std::unique_ptr<Creature> checkEvolution(const Creature& c, const GameClock& clock) const;
     std::unique_ptr<Creature> createNextForm(const Creature& c, EvolutionQuality q) const;
+    EvolutionQuality evaluateQuality(const Creature& c) const;
 
 private:
     bool isEvolutionDue(const Creature& c, const GameClock& clock) const;
-    EvolutionQuality evaluateQuality(const Creature& c) const;
 };
 
 #endif // EVOLUTION_MANAGER_HPP

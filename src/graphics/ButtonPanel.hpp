@@ -17,6 +17,8 @@ public:
     void setFont(const sf::Font& font);
     void setEnabled(Button b, bool enabled);
     void setGameChoiceMode(bool enabled);
+    void setDemoActive(bool active);
+    void setHelpMode(bool enabled);
 
     Button buttonAt(const sf::Vector2i& pos) const;   // Button::NONE si aucun
     void draw(sf::RenderTarget& w) const;
@@ -24,7 +26,11 @@ public:
 private:
     std::vector<UiButton> mainButtons_;
     std::vector<UiButton> gameChoiceButtons_;
+    std::vector<UiButton> helpButtons_;
+    UiButton shortcutsButton_;
     bool gameChoiceMode_ = false;
+    bool demoActive_ = false;
+    bool helpMode_ = false;
 };
 
 #endif // BUTTON_PANEL_HPP

@@ -12,7 +12,8 @@ enum class Button {
     CHIFOUMI,
     MORPION,
     BACK,
-    DEMO
+    DEMO,
+    SHORTCUTS
 };
 
 #endif // BUTTON_HPP

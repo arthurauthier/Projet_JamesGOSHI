@@ -29,6 +29,7 @@ public:
     void drawHUD(sf::RenderTarget& w, const Creature& c);
     void drawButtons(sf::RenderTarget& w);
     void drawGameSelection(sf::RenderTarget& w);
+    void drawDemoHelp(sf::RenderTarget& w) const;
     void drawGameOver(sf::RenderTarget& w);
 
     Button buttonAt(const sf::Vector2i& pos) const;
@@ -36,6 +37,7 @@ public:
     void showMessage(const std::string& text);
     void setDemoActive(bool on);
     void setGameChoiceMode(bool enabled);
+    void setDemoHelpMode(bool enabled);
 
     const sf::Font& getFont() const;
 

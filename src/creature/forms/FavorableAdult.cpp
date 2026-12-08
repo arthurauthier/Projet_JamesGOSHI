@@ -1,7 +1,7 @@
 #include "FavorableAdult.hpp"
 
 namespace {
-    constexpr float DECAY_MULTIPLIER = 0.7f;
+    constexpr float DECAY_MULTIPLIER = 0.1f;
 }
 
 FavorableAdult::FavorableAdult(const Creature& previous)

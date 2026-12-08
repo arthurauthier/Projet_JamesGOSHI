@@ -216,6 +216,21 @@ void Renderer::drawGameSelection(sf::RenderTarget& w) {
     buttonPanel_.draw(w);
 }
 
+void Renderer::drawDemoHelp(sf::RenderTarget& w) const {
+    drawCenteredText(w, "Raccourcis clavier - mode démo", WINDOW_W / 2.f, 70.f, 32, sf::Color::White);
+    drawCenteredText(w, "Besoins (variation de 20 points)", WINDOW_W / 2.f, 130.f, 22, sf::Color(255, 220, 100));
+    drawCenteredText(w, "Faim : A augmente / Q diminue", WINDOW_W / 2.f, 170.f, 20, sf::Color::White);
+    drawCenteredText(w, "Propreté : Z augmente / S diminue", WINDOW_W / 2.f, 205.f, 20, sf::Color::White);
+    drawCenteredText(w, "Humeur : E augmente / D diminue", WINDOW_W / 2.f, 240.f, 20, sf::Color::White);
+    drawCenteredText(w, "F : remplir tous les besoins    G : besoins presque vides", WINDOW_W / 2.f, 290.f, 18, sf::Color::White);
+    drawCenteredText(w, "K : mort immédiate", WINDOW_W / 2.f, 320.f, 18, sf::Color::White);
+    drawCenteredText(w, "1 : bébé    2 : évolution favorable", WINDOW_W / 2.f, 365.f, 18, sf::Color::White);
+    drawCenteredText(w, "3 : évolution neutre    4 : évolution défavorable", WINDOW_W / 2.f, 395.f, 18, sf::Color::White);
+    drawCenteredText(w, "5 : évolution selon les besoins actuels", WINDOW_W / 2.f, 425.f, 18, sf::Color::White);
+    drawCenteredText(w, "F1 : activer ou désactiver le mode démo", WINDOW_W / 2.f, 465.f, 18, sf::Color(255, 220, 100));
+    buttonPanel_.draw(w);
+}
+
 void Renderer::drawGameOver(sf::RenderTarget& w) {
     sf::RectangleShape overlay(sf::Vector2f(WINDOW_W, WINDOW_H));
     overlay.setFillColor(sf::Color(0, 0, 0, 160));
@@ -241,10 +256,15 @@ void Renderer::showMessage(const std::string& text) {
 
 void Renderer::setDemoActive(bool on) {
     demoActive_ = on;
+    buttonPanel_.setDemoActive(on);
 }
 
 void Renderer::setGameChoiceMode(bool enabled) {
     buttonPanel_.setGameChoiceMode(enabled);
+}
+
+void Renderer::setDemoHelpMode(bool enabled) {
+    buttonPanel_.setHelpMode(enabled);
 }
 
 const sf::Font& Renderer::getFont() const {

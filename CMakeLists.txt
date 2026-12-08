@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Cesichi LANGUAGES CXX)
+project(Cesichi LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,11 +23,28 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_executable(Cesichi ${SOURCES})
 
-target_include_directories(Cesichi PRIVATE src)
+# DoomGeneric fournit le moteur Doom; le rendu et les entrées sont adaptés à SFML.
+set(DOOMGENERIC_DIR ${CMAKE_SOURCE_DIR}/third_party/doomgeneric/doomgeneric)
+file(STRINGS ${DOOMGENERIC_DIR}/Makefile.win DOOM_SOURCE_LINE REGEX "^SRC_DOOM")
+string(REGEX REPLACE "^SRC_DOOM = " "" DOOM_SOURCE_NAMES "${DOOM_SOURCE_LINE}")
+string(REPLACE ".o" ".c" DOOM_SOURCE_NAMES "${DOOM_SOURCE_NAMES}")
+separate_arguments(DOOM_SOURCE_NAMES UNIX_COMMAND "${DOOM_SOURCE_NAMES}")
+list(REMOVE_ITEM DOOM_SOURCE_NAMES doomgeneric_win.c)
+set(DOOM_ENGINE_SOURCES)
+foreach(DOOM_SOURCE IN LISTS DOOM_SOURCE_NAMES)
+    list(APPEND DOOM_ENGINE_SOURCES ${DOOMGENERIC_DIR}/${DOOM_SOURCE})
+endforeach()
+target_sources(Cesichi PRIVATE ${DOOM_ENGINE_SOURCES})
+
+target_include_directories(Cesichi PRIVATE src ${DOOMGENERIC_DIR})
+target_compile_definitions(Cesichi PRIVATE SNDSERV _DEFAULT_SOURCE DOOMGENERIC_RESX=640 DOOMGENERIC_RESY=400)
 
 target_link_libraries(Cesichi PRIVATE
     sfml-graphics sfml-window sfml-audio sfml-system
 )
+if(UNIX)
+    target_link_libraries(Cesichi PRIVATE m)
+endif()
 
 target_compile_options(Cesichi PRIVATE -Wall -Wextra)
 

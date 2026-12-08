@@ -13,7 +13,8 @@ enum class Button {
     MORPION,
     BACK,
     DEMO,
-    SHORTCUTS
+    SHORTCUTS,
+    DOOM
 };
 
 #endif // BUTTON_HPP

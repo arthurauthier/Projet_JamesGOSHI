@@ -6,6 +6,24 @@ void MiniGame::setFont(const sf::Font& font) {
     font_ = &font;
 }
 
+bool MiniGame::handlesKeyboard() const {
+    return false;
+}
+
+void MiniGame::handleKeyPressed(sf::Keyboard::Key) {
+}
+
+void MiniGame::handleKeyReleased(sf::Keyboard::Key) {
+}
+
+bool MiniGame::affectsCreatureOnFinish() const {
+    return true;
+}
+
+bool MiniGame::drawsOwnBackground() const {
+    return false;
+}
+
 void MiniGame::setSoundCallback(std::function<void(Sfx)> callback) {
     soundCallback_ = std::move(callback);
 }

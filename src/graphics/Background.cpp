@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <fstream>
+#include <utility>
 
 #include "../core/Config.hpp"
 
@@ -25,6 +27,31 @@ void Background::setTextures(const sf::Texture& day, const sf::Texture* sunset,
     updateTime(0.f);
 }
 
+bool Background::setDayAnimation(const std::string& framesDirectory) {
+    std::ifstream timingFile(framesDirectory + "/frame_delays.txt");
+    std::vector<float> durations;
+    float duration = 0.f;
+    while (timingFile >> duration) {
+        if (duration > 0.f) durations.push_back(duration);
+    }
+    if (durations.empty()) return false;
+
+    sf::Image firstFrame;
+    const std::string firstFramePath = framesDirectory + "/frame_000.png";
+    if (!firstFrame.loadFromFile(firstFramePath) ||
+        !animatedDayTexture_.loadFromImage(firstFrame)) {
+        return false;
+    }
+
+    dayFramesDirectory_ = framesDirectory;
+    dayFrameDurations_ = std::move(durations);
+    activeDayFrame_ = 0;
+    dayTexture_ = &animatedDayTexture_;
+    activeTexture_ = nullptr;
+    updateTime(0.f);
+    return true;
+}
+
 void Background::useTexture(const sf::Texture& texture) {
     sky_.setTexture(texture, true);
     const sf::Vector2u size = texture.getSize();
@@ -38,6 +65,35 @@ void Background::updateTime(float elapsedSeconds) {
 
     const float cycleTime = std::fmod(std::max(0.f, elapsedSeconds), BACKGROUND_CYCLE_SECONDS);
     const int phase = static_cast<int>(cycleTime / BACKGROUND_PHASE_SECONDS);
+
+    if (phase == 0 && !dayFrameDurations_.empty()) {
+        float animationDuration = 0.f;
+        for (float frameDuration : dayFrameDurations_)
+            animationDuration += frameDuration;
+
+        if (animationDuration > 0.f) {
+            float animationTime = std::fmod(cycleTime, animationDuration);
+            std::size_t frameIndex = 0;
+            while (frameIndex + 1 < dayFrameDurations_.size() &&
+                   animationTime >= dayFrameDurations_[frameIndex]) {
+                animationTime -= dayFrameDurations_[frameIndex];
+                ++frameIndex;
+            }
+
+            if (frameIndex != activeDayFrame_) {
+                std::string frameNumber = std::to_string(frameIndex);
+                frameNumber.insert(0, 3 - frameNumber.size(), '0');
+                sf::Image frame;
+                const std::string framePath = dayFramesDirectory_ + "/frame_" +
+                                              frameNumber + ".png";
+                if (frame.loadFromFile(framePath)) {
+                    animatedDayTexture_.update(frame);
+                    activeDayFrame_ = frameIndex;
+                }
+            }
+        }
+    }
+
     const sf::Texture* nextTexture = dayTexture_;
     if (phase == 1 && sunsetTexture_) nextTexture = sunsetTexture_;
     else if (phase == 2 && nightTexture_) nextTexture = nightTexture_;

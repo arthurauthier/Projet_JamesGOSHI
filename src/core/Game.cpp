@@ -6,6 +6,7 @@
 
 #include "../creature/forms/BabyCreature.hpp"
 #include "../minigames/Chifoumi.hpp"
+#include "../minigames/DoomMiniGame.hpp"
 #include "../minigames/Morpion.hpp"
 
 namespace {
@@ -58,8 +59,19 @@ void Game::handleEvents() {
             window_.close();
         }
 
+        if (event.type == sf::Event::KeyReleased &&
+            currentScene_ == Scene::MINIGAME && miniGame_ && miniGame_->handlesKeyboard()) {
+            miniGame_->handleKeyReleased(event.key.code);
+            continue;
+        }
+
         // ----- Clavier : recommencer + touches de démo -----
         if (event.type == sf::Event::KeyPressed) {
+            if (currentScene_ == Scene::MINIGAME && miniGame_ && miniGame_->handlesKeyboard()) {
+                miniGame_->handleKeyPressed(event.key.code);
+                continue;
+            }
+
             if (event.key.code == sf::Keyboard::Escape) {
                 if (currentScene_ == Scene::DEMO_HELP) {
                     currentScene_ = Scene::MAIN;
@@ -132,6 +144,9 @@ void Game::handleEvents() {
                     break;
 
                 case Button::PLAY:
+                    renderer_.setDoomAvailable(
+                        creature_->getStage() == EvolutionStage::ADULT &&
+                        creature_->getQuality() == EvolutionQuality::UNFAVORABLE);
                     renderer_.setGameChoiceMode(true);
                     currentScene_ = Scene::GAME_SELECT;
                     break;
@@ -142,6 +157,7 @@ void Game::handleEvents() {
                     miniGame_->setSoundCallback([this](Sfx s) { audio_.play(s); });
                     currentScene_ = Scene::MINIGAME;
                     renderer_.setGameChoiceMode(false);
+                    renderer_.setDoomAvailable(false);
                     audio_.play(Sfx::PLAY);
                     break;
 
@@ -151,6 +167,7 @@ void Game::handleEvents() {
                     miniGame_->setSoundCallback([this](Sfx s) { audio_.play(s); });
                     currentScene_ = Scene::MINIGAME;
                     renderer_.setGameChoiceMode(false);
+                    renderer_.setDoomAvailable(false);
                     audio_.play(Sfx::PLAY);
                     break;
 
@@ -161,6 +178,7 @@ void Game::handleEvents() {
                     } else {
                         currentScene_ = Scene::MAIN;
                         renderer_.setGameChoiceMode(false);
+                        renderer_.setDoomAvailable(false);
                     }
                     break;
 
@@ -176,6 +194,23 @@ void Game::handleEvents() {
                         renderer_.setDemoHelpMode(true);
                     }
                     break;
+
+                case Button::DOOM: {
+                    auto doom = std::make_unique<DoomMiniGame>();
+                    doom->setFont(renderer_.getFont());
+                    if (doom->isReady()) {
+                        miniGame_ = std::move(doom);
+                        currentScene_ = Scene::MINIGAME;
+                        renderer_.setGameChoiceMode(false);
+                        renderer_.setDoomAvailable(false);
+                    } else {
+                        currentScene_ = Scene::MAIN;
+                        renderer_.setGameChoiceMode(false);
+                        renderer_.setDoomAvailable(false);
+                        renderer_.showMessage("Doom indisponible : données Freedoom introuvables.");
+                    }
+                    break;
+                }
 
                 case Button::NONE:
                 default:
@@ -247,14 +282,20 @@ void Game::update(float realDt) {
         miniGame_->update(realDt);
 
         if (miniGame_->isFinished()) {
-            const bool won = miniGame_->hasPlayerWon();
-            creature_->play(won);
-            audio_.playGameResult(won);
-            renderer_.playAnimation(won ? AnimationType::PLAYING : AnimationType::SAD);
-            renderer_.showMessage(won ? "Bravo, on a gagné !" : "Dommage...");
+            if (miniGame_->affectsCreatureOnFinish()) {
+                const bool won = miniGame_->hasPlayerWon();
+                creature_->play(won);
+                audio_.playGameResult(won);
+                renderer_.playAnimation(won ? AnimationType::PLAYING : AnimationType::SAD);
+                renderer_.showMessage(won ? "Bravo, on a gagné !" : "Dommage...");
+            } else {
+                renderer_.showMessage("Retour du mini-jeu.");
+            }
 
             miniGame_.reset();
             currentScene_ = Scene::MAIN;
+            renderer_.setGameChoiceMode(false);
+            renderer_.setDoomAvailable(false);
         }
     }
 
@@ -264,7 +305,9 @@ void Game::update(float realDt) {
 
 void Game::draw() {
     window_.clear();
-    renderer_.drawBackground(window_);
+    const bool minigameOwnsBackground = currentScene_ == Scene::MINIGAME &&
+                                       miniGame_ && miniGame_->drawsOwnBackground();
+    if (!minigameOwnsBackground) renderer_.drawBackground(window_);
 
     if (currentScene_ == Scene::DEMO_HELP) {
         renderer_.drawDemoHelp(window_);

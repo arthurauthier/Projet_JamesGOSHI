@@ -18,6 +18,7 @@ public:
     void setEnabled(Button b, bool enabled);
     void setGameChoiceMode(bool enabled);
     void setDemoActive(bool active);
+    void setDoomAvailable(bool available);
     void setHelpMode(bool enabled);
 
     Button buttonAt(const sf::Vector2i& pos) const;   // Button::NONE si aucun
@@ -28,8 +29,10 @@ private:
     std::vector<UiButton> gameChoiceButtons_;
     std::vector<UiButton> helpButtons_;
     UiButton shortcutsButton_;
+    UiButton doomButton_;
     bool gameChoiceMode_ = false;
     bool demoActive_ = false;
+    bool doomAvailable_ = false;
     bool helpMode_ = false;
 };
 

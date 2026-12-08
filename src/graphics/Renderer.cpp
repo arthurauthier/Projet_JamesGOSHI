@@ -80,6 +80,9 @@ bool Renderer::loadResources(const std::string& folder) {
             textures_.get("sky"),
             textures_.has("sky_sunset") ? &textures_.get("sky_sunset") : nullptr,
             textures_.has("sky_night") ? &textures_.get("sky_night") : nullptr);
+        if (!background_.setDayAnimation(folder + "/images/sky_day_animation")) {
+            std::cerr << "Animation du ciel de jour introuvable : image fixe utilisée.\n";
+        }
     }
     hud_.setFont(font_);
     hud_.setTextures(textures_);
@@ -261,6 +264,10 @@ void Renderer::setDemoActive(bool on) {
 
 void Renderer::setGameChoiceMode(bool enabled) {
     buttonPanel_.setGameChoiceMode(enabled);
+}
+
+void Renderer::setDoomAvailable(bool available) {
+    buttonPanel_.setDoomAvailable(available);
 }
 
 void Renderer::setDemoHelpMode(bool enabled) {

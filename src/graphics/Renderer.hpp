@@ -32,6 +32,7 @@ public:
     void drawDemoHelp(sf::RenderTarget& w) const;
     void drawGameOver(sf::RenderTarget& w);
 
+    void onWindowResized(unsigned width, unsigned height);
     Button buttonAt(const sf::Vector2i& pos) const;
     void playAnimation(AnimationType a);
     void showMessage(const std::string& text);
@@ -61,6 +62,11 @@ private:
     float messageTimer_ = 0.f;
     float animationTimer_ = 0.f;
     float time_ = 0.f;
+    float windowW_ = 800.f;
+    float windowH_ = 600.f;
+    float creatureX_ = 400.f;
+    float creatureBaseY_ = 475.f;
+    float creatureHeight_ = 200.f;
     bool hasCreatureTexture_ = false;
     bool demoActive_ = false;
 };

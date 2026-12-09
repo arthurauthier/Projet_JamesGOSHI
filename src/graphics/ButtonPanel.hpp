@@ -14,6 +14,7 @@ class ButtonPanel {
 public:
     ButtonPanel();
 
+    void layout(float windowW, float windowH);
     void setFont(const sf::Font& font);
     void setButtonTexture(Button type, const sf::Texture& texture);
     void setEnabled(Button b, bool enabled);

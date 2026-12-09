@@ -1,5 +1,7 @@
 #include "Chifoumi.hpp"
 
+#include <algorithm>
+
 namespace {
     constexpr float RESULT_DELAY = 1.5f;   // durée d'affichage du résultat final
 
@@ -19,11 +21,24 @@ Chifoumi::Chifoumi()
     choiceButtons_.emplace_back(Button::NONE, choiceName(Choice::ROCK),     150.f, 300.f, 140.f, 60.f);
     choiceButtons_.emplace_back(Button::NONE, choiceName(Choice::PAPER),    330.f, 300.f, 140.f, 60.f);
     choiceButtons_.emplace_back(Button::NONE, choiceName(Choice::SCISSORS), 510.f, 300.f, 140.f, 60.f);
+    layout(windowW_, windowH_);
 }
 
 void Chifoumi::setFont(const sf::Font& font) {
     MiniGame::setFont(font);
     for (UiButton& b : choiceButtons_) b.setFont(font);
+}
+
+void Chifoumi::layout(float windowW, float windowH) {
+    MiniGame::layout(windowW, windowH);
+    const float btnW = windowW_ * 0.18f;
+    const float btnH = windowH_ * 0.10f;
+    const float gap = windowW_ * 0.04f;
+    const float totalW = 3.f * btnW + 2.f * gap;
+    const float startX = (windowW_ - totalW) / 2.f;
+    const float y = windowH_ * 0.50f;
+    for (std::size_t i = 0; i < choiceButtons_.size(); ++i)
+        choiceButtons_[i].setBounds(startX + static_cast<float>(i) * (btnW + gap), y, btnW, btnH);
 }
 
 void Chifoumi::handleClick(int x, int y) {
@@ -76,16 +91,20 @@ int Chifoumi::decide(Choice a, Choice b) const {
 }
 
 void Chifoumi::draw(sf::RenderTarget& w) const {
-    drawCenteredText(w, "Chifoumi", 400.f, 80.f, 40, sf::Color::White);
+    drawCenteredText(w, "Chifoumi", windowW_ * 0.5f, windowH_ * 0.13f,
+                     static_cast<unsigned>(std::max(20.f, windowH_ * 0.067f)), sf::Color::White);
 
     if (!roundPlayed_) {
-        drawCenteredText(w, "Choisis : pierre, feuille ou ciseaux", 400.f, 170.f, 22, sf::Color::White);
+        drawCenteredText(w, "Choisis : pierre, feuille ou ciseaux", windowW_ * 0.5f, windowH_ * 0.28f,
+                         static_cast<unsigned>(std::max(12.f, windowH_ * 0.037f)), sf::Color::White);
     } else {
         drawCenteredText(w, "Toi : " + choiceName(playerChoice_) + "   -   Ordi : " + choiceName(computerChoice_),
-                         400.f, 220.f, 26, sf::Color::White);
+                         windowW_ * 0.5f, windowH_ * 0.36f,
+                         static_cast<unsigned>(std::max(14.f, windowH_ * 0.043f)), sf::Color::White);
         const sf::Color color = finished_ ? (playerWon_ ? sf::Color(120, 255, 120) : sf::Color(255, 120, 120))
                                           : sf::Color::White;
-        drawCenteredText(w, resultText_, 400.f, 430.f, 34, color);
+        drawCenteredText(w, resultText_, windowW_ * 0.5f, windowH_ * 0.72f,
+                         static_cast<unsigned>(std::max(18.f, windowH_ * 0.057f)), color);
     }
 
     for (const UiButton& b : choiceButtons_) b.draw(w);

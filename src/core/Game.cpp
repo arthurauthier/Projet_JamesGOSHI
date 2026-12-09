@@ -28,6 +28,7 @@ Game::Game()
         std::cerr << "Erreur lors du chargement des sons.\n";
     }
     audio_.startMusic();
+    renderer_.onWindowResized(window_.getSize().x, window_.getSize().y);
 }
 
 void Game::run() {
@@ -57,6 +58,15 @@ void Game::handleEvents() {
     while (window_.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             window_.close();
+        }
+
+        if (event.type == sf::Event::Resized) {
+            window_.setView(sf::View(sf::FloatRect(0.f, 0.f,
+                                                   static_cast<float>(event.size.width),
+                                                   static_cast<float>(event.size.height))));
+            renderer_.onWindowResized(event.size.width, event.size.height);
+            if (miniGame_) miniGame_->layout(event.size.width, event.size.height);
+            continue;
         }
 
         if (event.type == sf::Event::KeyReleased &&
@@ -154,6 +164,7 @@ void Game::handleEvents() {
                 case Button::CHIFOUMI:
                     miniGame_ = std::make_unique<Chifoumi>();
                     miniGame_->setFont(renderer_.getFont());
+                    miniGame_->layout(window_.getSize().x, window_.getSize().y);
                     miniGame_->setSoundCallback([this](Sfx s) { audio_.play(s); });
                     currentScene_ = Scene::MINIGAME;
                     renderer_.setGameChoiceMode(false);
@@ -164,6 +175,7 @@ void Game::handleEvents() {
                 case Button::MORPION:
                     miniGame_ = std::make_unique<Morpion>();
                     miniGame_->setFont(renderer_.getFont());
+                    miniGame_->layout(window_.getSize().x, window_.getSize().y);
                     miniGame_->setSoundCallback([this](Sfx s) { audio_.play(s); });
                     currentScene_ = Scene::MINIGAME;
                     renderer_.setGameChoiceMode(false);
@@ -200,6 +212,7 @@ void Game::handleEvents() {
                     doom->setFont(renderer_.getFont());
                     if (doom->isReady()) {
                         miniGame_ = std::move(doom);
+                        miniGame_->layout(window_.getSize().x, window_.getSize().y);
                         currentScene_ = Scene::MINIGAME;
                         renderer_.setGameChoiceMode(false);
                         renderer_.setDoomAvailable(false);

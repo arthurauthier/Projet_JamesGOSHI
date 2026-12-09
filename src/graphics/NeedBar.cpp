@@ -25,6 +25,7 @@ NeedBar::NeedBar(const std::string& label, NeedType type)
     text_.setOutlineThickness(1.f);
 
     setRatio(1.f);
+    setPosition(110.f, 25.f);
 }
 
 void NeedBar::setFont(const sf::Font& font) {
@@ -32,18 +33,30 @@ void NeedBar::setFont(const sf::Font& font) {
 }
 
 void NeedBar::setRatio(float r) {
-    r = std::clamp(r, 0.f, 1.f);
-    fill_.setSize(sf::Vector2f(BAR_WIDTH * r, BAR_HEIGHT));
+    ratio_ = std::clamp(r, 0.f, 1.f);
+    fill_.setSize(sf::Vector2f(width_ * ratio_, height_));
 
-    if (r > 0.5f)       fill_.setFillColor(sf::Color(80, 200, 100));
-    else if (r > 0.25f) fill_.setFillColor(sf::Color(240, 170, 50));
-    else                fill_.setFillColor(sf::Color(220, 70, 70));
+    if (ratio_ > 0.5f)       fill_.setFillColor(sf::Color(80, 200, 100));
+    else if (ratio_ > 0.25f) fill_.setFillColor(sf::Color(240, 170, 50));
+    else                     fill_.setFillColor(sf::Color(220, 70, 70));
 }
 
 void NeedBar::setPosition(float x, float y) {
+    setLayout(x, y, width_, height_, labelGap_, text_.getCharacterSize());
+}
+
+void NeedBar::setLayout(float x, float y, float width, float height, float labelGap, unsigned charSize) {
+    width_ = width;
+    height_ = height;
+    labelGap_ = labelGap;
+
+    back_.setSize(sf::Vector2f(width_, height_));
     back_.setPosition(x, y);
     fill_.setPosition(x, y);
-    text_.setPosition(x - LABEL_GAP, y - 1.f);
+    setRatio(ratio_);
+
+    text_.setCharacterSize(charSize);
+    text_.setPosition(x - labelGap_, y - height_ * 0.05f);
 }
 
 NeedType NeedBar::getType() const {

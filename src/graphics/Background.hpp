@@ -15,11 +15,13 @@ public:
     void setTextures(const sf::Texture& day, const sf::Texture* sunset,
                      const sf::Texture* night);
     bool setDayAnimation(const std::string& framesDirectory);
+    void setTargetSize(float w, float h);
     void updateTime(float elapsedSeconds);
     void draw(sf::RenderTarget& w) const;
 
 private:
     void useTexture(const sf::Texture& texture);
+    void applyLayout();
 
     sf::Sprite sky_;
     sf::RectangleShape skyFallback_;   // utilisé tant qu'aucune image n'est chargée
@@ -31,6 +33,8 @@ private:
     std::string dayFramesDirectory_;
     std::vector<float> dayFrameDurations_;
     std::size_t activeDayFrame_ = 0;
+    float targetW_ = 800.f;
+    float targetH_ = 600.f;
     bool hasTexture_ = false;
 };
 

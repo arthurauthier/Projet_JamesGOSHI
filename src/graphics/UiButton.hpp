@@ -13,6 +13,7 @@ class UiButton {
 public:
     UiButton(Button type, const std::string& label, float x, float y, float w, float h);
 
+    void setBounds(float x, float y, float w, float h);
     void setFont(const sf::Font& font);
     void setTexture(const sf::Texture& texture);
     void setEnabled(bool enabled);

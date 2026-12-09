@@ -20,6 +20,7 @@ public:
     bool isFinished() const override;
     bool hasPlayerWon() const override;
     void draw(sf::RenderTarget& w) const override;
+    void layout(float windowW, float windowH) override;
 
 private:
     Cell checkWinner() const;                 // Cell::EMPTY s'il n'y a pas de gagnant
@@ -36,6 +37,9 @@ private:
     float endTimer_ = 0.f;
     float computerDelay_ = 0.f;
     float drawTimer_ = 0.f;                   // > 0 pendant l'affichage du match nul
+    float boardX_ = 250.f;
+    float boardY_ = 150.f;
+    float cellSize_ = 100.f;
     std::mt19937 rng_;
 };
 

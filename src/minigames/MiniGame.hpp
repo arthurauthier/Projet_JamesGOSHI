@@ -25,6 +25,7 @@ public:
     virtual void handleKeyReleased(sf::Keyboard::Key key);
     virtual bool affectsCreatureOnFinish() const;
     virtual bool drawsOwnBackground() const;
+    virtual void layout(float windowW, float windowH);
 
     // Police utilisée pour les textes (celle du Renderer)
     virtual void setFont(const sf::Font& font);
@@ -38,6 +39,8 @@ protected:
                           float x, float y, unsigned size, const sf::Color& color) const;
 
     const sf::Font* font_ = nullptr;
+    float windowW_ = 800.f;
+    float windowH_ = 600.f;
 
 private:
     std::function<void(Sfx)> soundCallback_;

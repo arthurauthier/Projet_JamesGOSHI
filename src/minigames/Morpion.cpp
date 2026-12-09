@@ -1,11 +1,9 @@
 #include "Morpion.hpp"
 
+#include <algorithm>
 #include <vector>
 
 namespace {
-    constexpr float BOARD_X = 250.f;
-    constexpr float BOARD_Y = 150.f;
-    constexpr float CELL_SIZE = 100.f;
     constexpr float RESULT_DELAY = 1.5f;      // durée d'affichage du résultat final
     constexpr float COMPUTER_THINK = 0.5f;    // pause avant le coup de l'ordinateur
     constexpr float DRAW_DELAY = 1.2f;        // pause avant de recommencer après un nul
@@ -20,17 +18,26 @@ namespace {
 Morpion::Morpion()
     : grid_(9, Cell::EMPTY), rng_(std::random_device{}())
 {
+    layout(windowW_, windowH_);
+}
+
+void Morpion::layout(float windowW, float windowH) {
+    MiniGame::layout(windowW, windowH);
+    cellSize_ = std::min(windowW_ * 0.12f, windowH_ * 0.16f);
+    const float boardSize = cellSize_ * 3.f;
+    boardX_ = (windowW_ - boardSize) / 2.f;
+    boardY_ = windowH_ * 0.25f;
 }
 
 void Morpion::handleClick(int x, int y) {
     if (finished_ || drawTimer_ > 0.f || !playerTurn_) return;
 
-    const float fx = static_cast<float>(x) - BOARD_X;
-    const float fy = static_cast<float>(y) - BOARD_Y;
-    if (fx < 0.f || fy < 0.f || fx >= 3.f * CELL_SIZE || fy >= 3.f * CELL_SIZE) return;
+    const float fx = static_cast<float>(x) - boardX_;
+    const float fy = static_cast<float>(y) - boardY_;
+    if (fx < 0.f || fy < 0.f || fx >= 3.f * cellSize_ || fy >= 3.f * cellSize_) return;
 
-    const int col = static_cast<int>(fx / CELL_SIZE);
-    const int row = static_cast<int>(fy / CELL_SIZE);
+    const int col = static_cast<int>(fx / cellSize_);
+    const int row = static_cast<int>(fy / cellSize_);
     const int index = row * 3 + col;
     if (grid_[index] != Cell::EMPTY) return;
 
@@ -131,54 +138,58 @@ void Morpion::resetBoard() {
 }
 
 void Morpion::draw(sf::RenderTarget& w) const {
-    drawCenteredText(w, "Morpion", 400.f, 70.f, 36, sf::Color::White);
+    drawCenteredText(w, "Morpion", windowW_ * 0.5f, windowH_ * 0.10f,
+                     static_cast<unsigned>(std::max(20.f, windowH_ * 0.06f)), sf::Color::White);
 
     std::string status;
     if (finished_)             status = playerWon_ ? "Gagné !" : "Perdu...";
     else if (drawTimer_ > 0.f) status = "Égalité ! On recommence.";
     else if (playerTurn_)      status = "À toi de jouer (croix)";
     else                       status = "L'ordinateur réfléchit...";
-    drawCenteredText(w, status, 400.f, 115.f, 22, sf::Color::White);
+    drawCenteredText(w, status, windowW_ * 0.5f, windowH_ * 0.18f,
+                     static_cast<unsigned>(std::max(12.f, windowH_ * 0.037f)), sf::Color::White);
 
     // Plateau
-    sf::RectangleShape board(sf::Vector2f(3.f * CELL_SIZE, 3.f * CELL_SIZE));
-    board.setPosition(BOARD_X, BOARD_Y);
+    sf::RectangleShape board(sf::Vector2f(3.f * cellSize_, 3.f * cellSize_));
+    board.setPosition(boardX_, boardY_);
     board.setFillColor(sf::Color(245, 245, 245));
     w.draw(board);
 
+    const float lineThickness = std::max(2.f, cellSize_ * 0.04f);
     for (int i = 1; i < 3; ++i) {
-        sf::RectangleShape vertical(sf::Vector2f(4.f, 3.f * CELL_SIZE));
-        vertical.setPosition(BOARD_X + i * CELL_SIZE - 2.f, BOARD_Y);
+        sf::RectangleShape vertical(sf::Vector2f(lineThickness, 3.f * cellSize_));
+        vertical.setPosition(boardX_ + i * cellSize_ - lineThickness / 2.f, boardY_);
         vertical.setFillColor(sf::Color(60, 60, 60));
         w.draw(vertical);
 
-        sf::RectangleShape horizontal(sf::Vector2f(3.f * CELL_SIZE, 4.f));
-        horizontal.setPosition(BOARD_X, BOARD_Y + i * CELL_SIZE - 2.f);
+        sf::RectangleShape horizontal(sf::Vector2f(3.f * cellSize_, lineThickness));
+        horizontal.setPosition(boardX_, boardY_ + i * cellSize_ - lineThickness / 2.f);
         horizontal.setFillColor(sf::Color(60, 60, 60));
         w.draw(horizontal);
     }
 
     // Pions
     for (int i = 0; i < 9; ++i) {
-        const float cx = BOARD_X + static_cast<float>(i % 3) * CELL_SIZE + CELL_SIZE / 2.f;
-        const float cy = BOARD_Y + static_cast<float>(i / 3) * CELL_SIZE + CELL_SIZE / 2.f;
+        const float cx = boardX_ + static_cast<float>(i % 3) * cellSize_ + cellSize_ / 2.f;
+        const float cy = boardY_ + static_cast<float>(i / 3) * cellSize_ + cellSize_ / 2.f;
 
         if (grid_[i] == Cell::PLAYER) {
             for (float angle : {45.f, -45.f}) {
-                sf::RectangleShape bar(sf::Vector2f(CELL_SIZE * 0.7f, 10.f));
-                bar.setOrigin(CELL_SIZE * 0.35f, 5.f);
+                sf::RectangleShape bar(sf::Vector2f(cellSize_ * 0.7f, std::max(4.f, cellSize_ * 0.1f)));
+                bar.setOrigin(cellSize_ * 0.35f, std::max(2.f, cellSize_ * 0.05f));
                 bar.setPosition(cx, cy);
                 bar.setRotation(angle);
                 bar.setFillColor(sf::Color(200, 60, 60));
                 w.draw(bar);
             }
         } else if (grid_[i] == Cell::COMPUTER) {
-            sf::CircleShape ring(28.f);
-            ring.setOrigin(28.f, 28.f);
+            const float radius = cellSize_ * 0.28f;
+            sf::CircleShape ring(radius);
+            ring.setOrigin(radius, radius);
             ring.setPosition(cx, cy);
             ring.setFillColor(sf::Color::Transparent);
             ring.setOutlineColor(sf::Color(60, 90, 200));
-            ring.setOutlineThickness(9.f);
+            ring.setOutlineThickness(std::max(4.f, cellSize_ * 0.09f));
             w.draw(ring);
         }
     }

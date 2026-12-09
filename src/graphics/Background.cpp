@@ -14,8 +14,28 @@ namespace {
 }
 
 Background::Background() {
-    skyFallback_.setSize(sf::Vector2f(WINDOW_W, WINDOW_H));
+    targetW_ = WINDOW_W;
+    targetH_ = WINDOW_H;
+    skyFallback_.setSize(sf::Vector2f(targetW_, targetH_));
     skyFallback_.setFillColor(sf::Color(135, 206, 235));
+}
+
+void Background::setTargetSize(float w, float h) {
+    targetW_ = w;
+    targetH_ = h;
+    skyFallback_.setSize(sf::Vector2f(targetW_, targetH_));
+    applyLayout();
+}
+
+void Background::applyLayout() {
+    if (!activeTexture_) return;
+    const sf::Vector2u size = activeTexture_->getSize();
+    if (size.x == 0 || size.y == 0) return;
+    const float scale = std::max(targetW_ / static_cast<float>(size.x),
+                                 targetH_ / static_cast<float>(size.y));
+    sky_.setScale(scale, scale);
+    sky_.setPosition((targetW_ - static_cast<float>(size.x) * scale) / 2.f,
+                     (targetH_ - static_cast<float>(size.y) * scale) / 2.f);
 }
 
 void Background::setTextures(const sf::Texture& day, const sf::Texture* sunset,
@@ -54,10 +74,8 @@ bool Background::setDayAnimation(const std::string& framesDirectory) {
 
 void Background::useTexture(const sf::Texture& texture) {
     sky_.setTexture(texture, true);
-    const sf::Vector2u size = texture.getSize();
-    sky_.setScale(WINDOW_W / static_cast<float>(size.x),
-                  WINDOW_H / static_cast<float>(size.y));
     hasTexture_ = true;
+    applyLayout();
 }
 
 void Background::updateTime(float elapsedSeconds) {

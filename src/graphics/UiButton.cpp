@@ -1,12 +1,12 @@
 #include "UiButton.hpp"
 
+#include <algorithm>
+
 #include "Utf8.hpp"
 
 UiButton::UiButton(Button type, const std::string& label, float x, float y, float w, float h)
     : type_(type)
 {
-    shape_.setPosition(x, y);
-    shape_.setSize(sf::Vector2f(w, h));
     shape_.setOutlineColor(sf::Color::Black);
     shape_.setOutlineThickness(2.f);
 
@@ -15,6 +15,26 @@ UiButton::UiButton(Button type, const std::string& label, float x, float y, floa
     label_.setFillColor(sf::Color::White);
 
     updateColor();
+    setBounds(x, y, w, h);
+}
+
+void UiButton::setBounds(float x, float y, float w, float h) {
+    shape_.setPosition(x, y);
+    shape_.setSize(sf::Vector2f(w, h));
+
+    if (texture_) {
+        const sf::Vector2u ts = texture_->getSize();
+        if (ts.x > 0 && ts.y > 0) {
+            const float s = std::min(w / static_cast<float>(ts.x),
+                                     h / static_cast<float>(ts.y));
+            sprite_.setScale(s, s);
+            const float sw = static_cast<float>(ts.x) * s;
+            const float sh = static_cast<float>(ts.y) * s;
+            sprite_.setPosition(x + (w - sw) / 2.f, y + (h - sh) / 2.f);
+        }
+        sprite_.setColor(enabled_ ? sf::Color::White : sf::Color(140, 140, 140));
+    }
+
     centerLabel();
 }
 
@@ -30,9 +50,13 @@ void UiButton::setTexture(const sf::Texture& texture) {
     const sf::Vector2u ts = texture.getSize();
     if (ts.x > 0 && ts.y > 0) {
         const sf::Vector2f size = shape_.getSize();
-        sprite_.setPosition(shape_.getPosition());
-        sprite_.setScale(size.x / static_cast<float>(ts.x),
-                         size.y / static_cast<float>(ts.y));
+        const float s = std::min(size.x / static_cast<float>(ts.x),
+                                 size.y / static_cast<float>(ts.y));
+        sprite_.setScale(s, s);
+        const float sw = static_cast<float>(ts.x) * s;
+        const float sh = static_cast<float>(ts.y) * s;
+        sprite_.setPosition(shape_.getPosition().x + (size.x - sw) / 2.f,
+                            shape_.getPosition().y + (size.y - sh) / 2.f);
     }
 
     sprite_.setColor(enabled_ ? sf::Color::White : sf::Color(140, 140, 140));

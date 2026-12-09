@@ -16,6 +16,7 @@ public:
     void setFont(const sf::Font& font);
     void setRatio(float r);                    // 0 à 1
     void setPosition(float x, float y);        // position de la barre
+    void setLayout(float x, float y, float width, float height, float labelGap, unsigned charSize);
 
     NeedType getType() const;
     void draw(sf::RenderTarget& w) const;
@@ -26,6 +27,10 @@ private:
     sf::RectangleShape back_;
     sf::RectangleShape fill_;
     sf::Text text_;
+    float width_ = 200.f;
+    float height_ = 20.f;
+    float labelGap_ = 90.f;
+    float ratio_ = 1.f;
 };
 
 #endif // NEED_BAR_HPP

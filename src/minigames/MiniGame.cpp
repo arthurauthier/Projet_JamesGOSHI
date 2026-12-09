@@ -1,9 +1,15 @@
 #include "MiniGame.hpp"
 
+#include "../core/Config.hpp"
 #include "../graphics/Utf8.hpp"
 
 void MiniGame::setFont(const sf::Font& font) {
     font_ = &font;
+}
+
+void MiniGame::layout(float windowW, float windowH) {
+    windowW_ = windowW;
+    windowH_ = windowH;
 }
 
 bool MiniGame::handlesKeyboard() const {

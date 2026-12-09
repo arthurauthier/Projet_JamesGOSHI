@@ -21,6 +21,7 @@ public:
     bool isFinished() const override;
     bool hasPlayerWon() const override;
     void draw(sf::RenderTarget& w) const override;
+    void layout(float windowW, float windowH) override;
     void setFont(const sf::Font& font) override;
 
 private:

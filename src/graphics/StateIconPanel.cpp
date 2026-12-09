@@ -1,17 +1,12 @@
 #include "StateIconPanel.hpp"
 
+#include <algorithm>
 #include <string>
 
 #include "../core/Config.hpp"
 #include "Utf8.hpp"
 
 namespace {
-    constexpr float ROW_WIDTH  = 96.f;
-    constexpr float ROW_HEIGHT = 26.f;
-    constexpr float ROW_GAP    = 6.f;
-    constexpr float ICON_SIZE  = 28.f;
-    constexpr float MARGIN     = 10.f;
-
     const CreatureState ALL_STATES[] = {
         CreatureState::HAPPY, CreatureState::FED, CreatureState::CLEAN, CreatureState::FIT,
         CreatureState::SAD, CreatureState::HUNGRY, CreatureState::DIRTY, CreatureState::SICK,
@@ -76,10 +71,28 @@ void StateIconPanel::setTextures(const TextureManager& textures) {
 
         const sf::Texture& tex = textures.get(name);
         sf::Sprite sprite(tex);
-        const sf::Vector2u size = tex.getSize();
-        sprite.setScale(ICON_SIZE / static_cast<float>(size.x),
-                        ICON_SIZE / static_cast<float>(size.y));
         icons_[s] = sprite;
+    }
+    layout(windowW_, windowH_);
+}
+
+void StateIconPanel::layout(float windowW, float windowH) {
+    windowW_ = windowW;
+    windowH_ = windowH;
+    rowW_ = windowW_ * 0.12f;
+    rowH_ = std::max(20.f, windowH_ * 0.043f);
+    iconSize_ = rowH_ * 1.08f;
+    margin_ = windowW_ * 0.0125f;
+    gap_ = windowH_ * 0.01f;
+
+    for (auto& entry : icons_) {
+        const sf::Texture* tex = entry.second.getTexture();
+        if (!tex) continue;
+        const sf::Vector2u size = tex->getSize();
+        if (size.x == 0 || size.y == 0) continue;
+        const float scale = std::min(iconSize_ / static_cast<float>(size.x),
+                                     iconSize_ / static_cast<float>(size.y));
+        entry.second.setScale(scale, scale);
     }
 }
 
@@ -92,47 +105,50 @@ void StateIconPanel::setStates(const std::set<CreatureState>& s) {
 }
 
 void StateIconPanel::draw(sf::RenderTarget& w) const {
-    const float x = WINDOW_W - ROW_WIDTH - MARGIN;
+    const float x = windowW_ - rowW_ - margin_;
 
     for (std::size_t i = 0; i < active_.size(); ++i) {
         const CreatureState state = active_[i];
-        const float y = MARGIN + static_cast<float>(i) * (ROW_HEIGHT + ROW_GAP);
+        const float y = margin_ + static_cast<float>(i) * (rowH_ + gap_);
 
         auto it = icons_.find(state);
         if (it != icons_.end()) {
             sf::Sprite icon = it->second;
-            const float iconX = WINDOW_W - ICON_SIZE - MARGIN;
-            icon.setPosition(iconX, y);
+            const auto bounds = icon.getGlobalBounds();
+            const float iconX = windowW_ - margin_ - bounds.width;
+            icon.setPosition(iconX, y + (rowH_ - bounds.height) / 2.f);
             w.draw(icon);
 
             if (font_) {
-                sf::RectangleShape labelBackground(
-                    sf::Vector2f(ROW_WIDTH - ICON_SIZE - 4.f, ROW_HEIGHT));
+                const float labelW = rowW_ - bounds.width - 4.f;
+                sf::RectangleShape labelBackground(sf::Vector2f(labelW, rowH_));
                 labelBackground.setPosition(x, y);
                 labelBackground.setFillColor(sf::Color(0, 0, 0, 150));
                 w.draw(labelBackground);
 
-                sf::Text description(utf8(label(state)), *font_, 13);
-                const sf::FloatRect bounds = description.getLocalBounds();
-                description.setOrigin(bounds.left + bounds.width,
-                                      bounds.top + bounds.height / 2.f);
-                description.setPosition(iconX - 6.f, y + ROW_HEIGHT / 2.f);
+                const unsigned charSize = static_cast<unsigned>(std::max(10.f, rowH_ * 0.5f));
+                sf::Text description(utf8(label(state)), *font_, charSize);
+                const sf::FloatRect textBounds = description.getLocalBounds();
+                description.setOrigin(textBounds.left + textBounds.width,
+                                      textBounds.top + textBounds.height / 2.f);
+                description.setPosition(iconX - 4.f, y + rowH_ / 2.f);
                 description.setFillColor(sf::Color::White);
                 w.draw(description);
             }
             continue;
         }
 
-        sf::RectangleShape box(sf::Vector2f(ROW_WIDTH, ROW_HEIGHT));
+        sf::RectangleShape box(sf::Vector2f(rowW_, rowH_));
         box.setPosition(x, y);
         box.setFillColor(color(state));
         w.draw(box);
 
         if (font_) {
-            sf::Text text(utf8(label(state)), *font_, 14);
+            const unsigned charSize = static_cast<unsigned>(std::max(10.f, rowH_ * 0.54f));
+            sf::Text text(utf8(label(state)), *font_, charSize);
             const sf::FloatRect b = text.getLocalBounds();
             text.setOrigin(b.left + b.width / 2.f, b.top + b.height / 2.f);
-            text.setPosition(x + ROW_WIDTH / 2.f, y + ROW_HEIGHT / 2.f);
+            text.setPosition(x + rowW_ / 2.f, y + rowH_ / 2.f);
             text.setFillColor(sf::Color::White);
             w.draw(text);
         }

@@ -1,5 +1,6 @@
 #include "Renderer.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <utility>
@@ -9,9 +10,6 @@
 #include "Utf8.hpp"
 
 namespace {
-    constexpr float CREATURE_X        = WINDOW_W / 2.f;
-    constexpr float CREATURE_BASE_Y   = 475.f;    // position des "pieds", sur la crête du fond
-    constexpr float CREATURE_HEIGHT   = 200.f;    // hauteur affichée
     constexpr float MESSAGE_DURATION  = 3.f;
     constexpr float ANIMATION_LENGTH  = 1.2f;
 
@@ -56,7 +54,8 @@ bool Renderer::loadResources(const std::string& folder) {
         "baby", "adult_good", "adult_neutral", "adult_bad", "sky", "sky_sunset", "sky_night",
         "icon_happy", "icon_fed", "icon_clean", "icon_fit",
         "icon_sad", "icon_hungry", "icon_dirty", "icon_sick", "icon_dying",
-        "btn_feed", "btn_clean", "btn_play", "btn_demo", "btn_shortcuts"
+        "btn_feed", "btn_clean", "btn_play", "btn_demo", "btn_shortcuts",
+        "bnt_back", "bnt_chifoumi", "bnt_doom", "btn_morpion"
     };
     for (const std::string& name : names) {
         const std::string path = folder + "/images/" + name + ".png";
@@ -93,6 +92,11 @@ bool Renderer::loadResources(const std::string& folder) {
     if (textures_.has("btn_play"))      buttonPanel_.setButtonTexture(Button::PLAY, textures_.get("btn_play"));
     if (textures_.has("btn_demo"))      buttonPanel_.setButtonTexture(Button::DEMO, textures_.get("btn_demo"));
     if (textures_.has("btn_shortcuts")) buttonPanel_.setButtonTexture(Button::SHORTCUTS, textures_.get("btn_shortcuts"));
+    if (textures_.has("bnt_chifoumi"))  buttonPanel_.setButtonTexture(Button::CHIFOUMI, textures_.get("bnt_chifoumi"));
+    if (textures_.has("btn_morpion"))   buttonPanel_.setButtonTexture(Button::MORPION, textures_.get("btn_morpion"));
+    if (textures_.has("bnt_back"))      buttonPanel_.setButtonTexture(Button::BACK, textures_.get("bnt_back"));
+    if (textures_.has("bnt_doom"))      buttonPanel_.setButtonTexture(Button::DOOM, textures_.get("bnt_doom"));
+    onWindowResized(static_cast<unsigned>(WINDOW_W), static_cast<unsigned>(WINDOW_H));
 
     currentSprite_.clear();   // force la mise à jour du sprite au prochain update()
     return ok;
@@ -130,7 +134,7 @@ void Renderer::refreshSprite(const std::string& name) {
 
     creatureSprite_.setTexture(tex);
     creatureSprite_.setFrames(w / frameW, frameW, h);
-    const float displayedHeight = (name == "baby_dead") ? CREATURE_HEIGHT * 0.65f : CREATURE_HEIGHT;
+    const float displayedHeight = (name == "baby_dead") ? creatureHeight_ * 0.65f : creatureHeight_;
     creatureSprite_.setScale(displayedHeight / static_cast<float>(h));
 }
 
@@ -155,21 +159,22 @@ void Renderer::drawCreature(sf::RenderTarget& w, const Creature& c) {
     }
     if (spriteName != currentSprite_) refreshSprite(spriteName);
 
+    const float moveScale = windowH_ / 600.f;
     sf::Vector2f offset(0.f, 0.f);
     sf::Color tint = sf::Color::White;
 
     switch (effectiveAnimation(c)) {
         case AnimationType::IDLE:
-            offset.y = std::sin(time_ * 2.f) * 4.f;
+            offset.y = std::sin(time_ * 2.f) * 4.f * moveScale;
             break;
         case AnimationType::EATING:
-            offset.y = -std::fabs(std::sin(time_ * 10.f)) * 12.f;
+            offset.y = -std::fabs(std::sin(time_ * 10.f)) * 12.f * moveScale;
             break;
         case AnimationType::WASHING:
-            offset.x = std::sin(time_ * 25.f) * 8.f;
+            offset.x = std::sin(time_ * 25.f) * 8.f * moveScale;
             break;
         case AnimationType::PLAYING:
-            offset.y = -std::fabs(std::sin(time_ * 8.f)) * 30.f;
+            offset.y = -std::fabs(std::sin(time_ * 8.f)) * 30.f * moveScale;
             break;
         case AnimationType::SAD:
         case AnimationType::SICK:
@@ -177,31 +182,33 @@ void Renderer::drawCreature(sf::RenderTarget& w, const Creature& c) {
             break;
     }
 
-    const float x = CREATURE_X + offset.x;
-    const float y = CREATURE_BASE_Y + offset.y;
+    const float x = creatureX_ + offset.x;
+    const float y = creatureBaseY_ + offset.y;
 
     if (hasCreatureTexture_) {
         creatureSprite_.setPosition(x, y);
         creatureSprite_.setColor(tint);
         creatureSprite_.draw(w);
     } else {
-        sf::CircleShape body(80.f);
-        body.setOrigin(80.f, 160.f);   // bas du cercle = position des pieds
+        const float bodyRadius = creatureHeight_ * 0.4f;
+        sf::CircleShape body(bodyRadius);
+        body.setOrigin(bodyRadius, bodyRadius * 2.f);   // bas du cercle = position des pieds
         body.setPosition(x, y);
         body.setFillColor(multiply(placeholderColor(c), tint));
         w.draw(body);
 
-        for (float dx : {-25.f, 25.f}) {
-            sf::CircleShape eye(8.f);
-            eye.setOrigin(8.f, 8.f);
-            eye.setPosition(x + dx, y - 100.f);
+        for (float dx : {-bodyRadius * 0.31f, bodyRadius * 0.31f}) {
+            sf::CircleShape eye(bodyRadius * 0.1f);
+            eye.setOrigin(eye.getRadius(), eye.getRadius());
+            eye.setPosition(x + dx, y - bodyRadius * 1.25f);
             eye.setFillColor(sf::Color::Black);
             w.draw(eye);
         }
     }
 
     const std::string stage = (c.getStage() == EvolutionStage::BABY) ? "Bébé" : "Adulte";
-    drawCenteredText(w, c.getName() + " - " + stage, CREATURE_X, 500.f, 20, sf::Color::White);
+    const unsigned labelSize = static_cast<unsigned>(std::max(14.f, windowH_ * 0.033f));
+    drawCenteredText(w, c.getName() + " - " + stage, creatureX_, windowH_ * 0.83f, labelSize, sf::Color::White);
 }
 
 void Renderer::drawHUD(sf::RenderTarget& w, const Creature& c) {
@@ -209,10 +216,12 @@ void Renderer::drawHUD(sf::RenderTarget& w, const Creature& c) {
     hud_.draw(w);
 
     if (messageTimer_ > 0.f)
-        drawCenteredText(w, message_, WINDOW_W / 2.f, 555.f, 22, sf::Color::White);
+        drawCenteredText(w, message_, windowW_ / 2.f, windowH_ * 0.925f,
+                         static_cast<unsigned>(std::max(14.f, windowH_ * 0.037f)), sf::Color::White);
 
     if (demoActive_)
-        drawCenteredText(w, "MODE DÉMO", WINDOW_W / 2.f, 12.f, 20, sf::Color(255, 90, 90));
+        drawCenteredText(w, "MODE DÉMO", windowW_ / 2.f, windowH_ * 0.02f,
+                         static_cast<unsigned>(std::max(14.f, windowH_ * 0.033f)), sf::Color(255, 90, 90));
 }
 
 void Renderer::drawButtons(sf::RenderTarget& w) {
@@ -220,33 +229,70 @@ void Renderer::drawButtons(sf::RenderTarget& w) {
 }
 
 void Renderer::drawGameSelection(sf::RenderTarget& w) {
-    drawCenteredText(w, "Choisis un mini-jeu", WINDOW_W / 2.f, 230.f, 36, sf::Color::White);
-    drawCenteredText(w, "Clique sur le jeu auquel tu veux jouer", WINDOW_W / 2.f, 275.f, 20, sf::Color::White);
+    drawCenteredText(w, "Choisis un mini-jeu", windowW_ / 2.f, windowH_ * 0.30f,
+                     static_cast<unsigned>(std::max(20.f, windowH_ * 0.06f)), sf::Color::White);
+    drawCenteredText(w, "Clique sur le jeu auquel tu veux jouer", windowW_ / 2.f, windowH_ * 0.38f,
+                     static_cast<unsigned>(std::max(12.f, windowH_ * 0.033f)), sf::Color::White);
     buttonPanel_.draw(w);
 }
 
 void Renderer::drawDemoHelp(sf::RenderTarget& w) const {
-    drawCenteredText(w, "Raccourcis clavier - mode démo", WINDOW_W / 2.f, 70.f, 32, sf::Color::White);
-    drawCenteredText(w, "Besoins (variation de 20 points)", WINDOW_W / 2.f, 130.f, 22, sf::Color(255, 220, 100));
-    drawCenteredText(w, "Faim : A augmente / Q diminue", WINDOW_W / 2.f, 170.f, 20, sf::Color::White);
-    drawCenteredText(w, "Propreté : Z augmente / S diminue", WINDOW_W / 2.f, 205.f, 20, sf::Color::White);
-    drawCenteredText(w, "Humeur : E augmente / D diminue", WINDOW_W / 2.f, 240.f, 20, sf::Color::White);
-    drawCenteredText(w, "F : remplir tous les besoins    G : besoins presque vides", WINDOW_W / 2.f, 290.f, 18, sf::Color::White);
-    drawCenteredText(w, "K : mort immédiate", WINDOW_W / 2.f, 320.f, 18, sf::Color::White);
-    drawCenteredText(w, "1 : bébé    2 : évolution favorable", WINDOW_W / 2.f, 365.f, 18, sf::Color::White);
-    drawCenteredText(w, "3 : évolution neutre    4 : évolution défavorable", WINDOW_W / 2.f, 395.f, 18, sf::Color::White);
-    drawCenteredText(w, "5 : évolution selon les besoins actuels", WINDOW_W / 2.f, 425.f, 18, sf::Color::White);
-    drawCenteredText(w, "F1 : activer ou désactiver le mode démo", WINDOW_W / 2.f, 465.f, 18, sf::Color(255, 220, 100));
+    const float x = windowW_ / 2.f;
+    drawCenteredText(w, "Raccourcis clavier - mode démo", x, windowH_ * 0.12f,
+                     static_cast<unsigned>(std::max(18.f, windowH_ * 0.053f)), sf::Color::White);
+    drawCenteredText(w, "Besoins (variation de 20 points)", x, windowH_ * 0.22f,
+                     static_cast<unsigned>(std::max(14.f, windowH_ * 0.037f)), sf::Color(255, 220, 100));
+    drawCenteredText(w, "Faim : A augmente / Q diminue", x, windowH_ * 0.28f,
+                     static_cast<unsigned>(std::max(12.f, windowH_ * 0.033f)), sf::Color::White);
+    drawCenteredText(w, "Propreté : Z augmente / S diminue", x, windowH_ * 0.34f,
+                     static_cast<unsigned>(std::max(12.f, windowH_ * 0.033f)), sf::Color::White);
+    drawCenteredText(w, "Humeur : E augmente / D diminue", x, windowH_ * 0.40f,
+                     static_cast<unsigned>(std::max(12.f, windowH_ * 0.033f)), sf::Color::White);
+    drawCenteredText(w, "F : remplir tous les besoins    G : besoins presque vides", x, windowH_ * 0.48f,
+                     static_cast<unsigned>(std::max(11.f, windowH_ * 0.03f)), sf::Color::White);
+    drawCenteredText(w, "K : mort immédiate", x, windowH_ * 0.53f,
+                     static_cast<unsigned>(std::max(11.f, windowH_ * 0.03f)), sf::Color::White);
+    drawCenteredText(w, "1 : bébé    2 : évolution favorable", x, windowH_ * 0.61f,
+                     static_cast<unsigned>(std::max(11.f, windowH_ * 0.03f)), sf::Color::White);
+    drawCenteredText(w, "3 : évolution neutre    4 : évolution défavorable", x, windowH_ * 0.66f,
+                     static_cast<unsigned>(std::max(11.f, windowH_ * 0.03f)), sf::Color::White);
+    drawCenteredText(w, "5 : évolution selon les besoins actuels", x, windowH_ * 0.71f,
+                     static_cast<unsigned>(std::max(11.f, windowH_ * 0.03f)), sf::Color::White);
+    drawCenteredText(w, "F1 : activer ou désactiver le mode démo", x, windowH_ * 0.78f,
+                     static_cast<unsigned>(std::max(11.f, windowH_ * 0.03f)), sf::Color(255, 220, 100));
     buttonPanel_.draw(w);
 }
 
 void Renderer::drawGameOver(sf::RenderTarget& w) {
-    sf::RectangleShape overlay(sf::Vector2f(WINDOW_W, WINDOW_H));
+    sf::RectangleShape overlay(sf::Vector2f(windowW_, windowH_));
     overlay.setFillColor(sf::Color(0, 0, 0, 160));
     w.draw(overlay);
 
-    drawCenteredText(w, "Votre créature est morte...", WINDOW_W / 2.f, 260.f, 40, sf::Color::White);
-    drawCenteredText(w, "Entrée ou clic : recommencer", WINDOW_W / 2.f, 330.f, 22, sf::Color::White);
+    drawCenteredText(w, "Votre créature est morte...", windowW_ / 2.f, windowH_ * 0.43f,
+                     static_cast<unsigned>(std::max(22.f, windowH_ * 0.067f)), sf::Color::White);
+    drawCenteredText(w, "Entrée ou clic : recommencer", windowW_ / 2.f, windowH_ * 0.55f,
+                     static_cast<unsigned>(std::max(14.f, windowH_ * 0.037f)), sf::Color::White);
+}
+
+void Renderer::onWindowResized(unsigned width, unsigned height) {
+    windowW_ = static_cast<float>(width);
+    windowH_ = static_cast<float>(height);
+    creatureX_ = windowW_ / 2.f;
+    creatureBaseY_ = windowH_ * 0.79f;
+    creatureHeight_ = windowH_ * 0.33f;
+
+    buttonPanel_.layout(windowW_, windowH_);
+    background_.setTargetSize(windowW_, windowH_);
+    hud_.layout(windowW_, windowH_);
+
+    if (hasCreatureTexture_ && textures_.has(currentSprite_)) {
+        const sf::Texture& tex = textures_.get(currentSprite_);
+        const int h = static_cast<int>(tex.getSize().y);
+        if (h > 0) {
+            const float displayedHeight = (currentSprite_ == "baby_dead") ? creatureHeight_ * 0.65f : creatureHeight_;
+            creatureSprite_.setScale(displayedHeight / static_cast<float>(h));
+        }
+    }
 }
 
 Button Renderer::buttonAt(const sf::Vector2i& pos) const {

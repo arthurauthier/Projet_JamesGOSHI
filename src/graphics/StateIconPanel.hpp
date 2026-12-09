@@ -17,6 +17,7 @@ class StateIconPanel {
 public:
     void setFont(const sf::Font& font);
     void setTextures(const TextureManager& textures);
+    void layout(float windowW, float windowH);
     void setStates(const std::set<CreatureState>& s);
     void draw(sf::RenderTarget& w) const;
 
@@ -24,6 +25,13 @@ private:
     std::map<CreatureState, sf::Sprite> icons_;
     std::vector<CreatureState> active_;
     const sf::Font* font_ = nullptr;
+    float windowW_ = 800.f;
+    float windowH_ = 600.f;
+    float rowW_ = 96.f;
+    float rowH_ = 26.f;
+    float iconSize_ = 28.f;
+    float margin_ = 10.f;
+    float gap_ = 6.f;
 };
 
 #endif // STATE_ICON_PANEL_HPP

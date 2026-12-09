@@ -18,6 +18,7 @@ public:
 
     void setFont(const sf::Font& font);
     void setTextures(const TextureManager& textures);
+    void layout(float windowW, float windowH);
 
     void update(const Creature& c);
     void draw(sf::RenderTarget& w) const;

@@ -1,27 +1,71 @@
 #include "ButtonPanel.hpp"
 
+#include "../core/Config.hpp"
+
 namespace {
-    constexpr float MAIN_BUTTON_W = 170.f;
-    constexpr float BUTTON_H = 90.f;
-    constexpr float MAIN_FIRST_X = 30.f;
-    constexpr float MAIN_SPACING = 190.f;
-    constexpr float BUTTON_Y = 520.f;
     constexpr float CHOICE_BUTTON_W = 160.f;
+    constexpr float BUTTON_H = 90.f;
 }
 
 ButtonPanel::ButtonPanel()
     : shortcutsButton_(Button::SHORTCUTS, "Raccourcis", 600.f, 420.f, 170.f, 90.f),
       doomButton_(Button::DOOM, "Doom", 320.f, 395.f, CHOICE_BUTTON_W, BUTTON_H)
 {
-    mainButtons_.emplace_back(Button::FEED,  "Nourrir", MAIN_FIRST_X + 0 * MAIN_SPACING, BUTTON_Y, MAIN_BUTTON_W, BUTTON_H);
-    mainButtons_.emplace_back(Button::CLEAN, "Nettoyer", MAIN_FIRST_X + 1 * MAIN_SPACING, BUTTON_Y, MAIN_BUTTON_W, BUTTON_H);
-    mainButtons_.emplace_back(Button::PLAY,  "Jouer",    MAIN_FIRST_X + 2 * MAIN_SPACING, BUTTON_Y, MAIN_BUTTON_W, BUTTON_H);
-    mainButtons_.emplace_back(Button::DEMO,  "Démo",     MAIN_FIRST_X + 3 * MAIN_SPACING, BUTTON_Y, MAIN_BUTTON_W, BUTTON_H);
+    mainButtons_.emplace_back(Button::FEED,  "Nourrir", 0.f, 0.f, CHOICE_BUTTON_W, BUTTON_H);
+    mainButtons_.emplace_back(Button::CLEAN, "Nettoyer", 0.f, 0.f, CHOICE_BUTTON_W, BUTTON_H);
+    mainButtons_.emplace_back(Button::PLAY,  "Jouer",    0.f, 0.f, CHOICE_BUTTON_W, BUTTON_H);
+    mainButtons_.emplace_back(Button::DEMO,  "Démo",     0.f, 0.f, CHOICE_BUTTON_W, BUTTON_H);
 
     gameChoiceButtons_.emplace_back(Button::CHIFOUMI, "Chifoumi", 220.f, 330.f, CHOICE_BUTTON_W, BUTTON_H);
     gameChoiceButtons_.emplace_back(Button::MORPION,  "Morpion",  420.f, 330.f, CHOICE_BUTTON_W, BUTTON_H);
     gameChoiceButtons_.emplace_back(Button::BACK,     "Retour",   320.f, 475.f, CHOICE_BUTTON_W, BUTTON_H);
     helpButtons_.emplace_back(Button::BACK, "Retour", 320.f, 520.f, CHOICE_BUTTON_W, BUTTON_H);
+
+    layout(WINDOW_W, WINDOW_H);
+}
+
+void ButtonPanel::layout(float windowW, float windowH) {
+    const float marginX = windowW * 0.04f;
+    const float gap = windowW * 0.025f;
+
+    // Main (4 boutons, rangée du bas)
+    const float mainBtnW = (windowW - 2.f * marginX - 3.f * gap) / 4.f;
+    const float mainBtnH = windowH * 0.12f;
+    const float mainY = windowH - mainBtnH - windowH * 0.04f;
+    for (std::size_t i = 0; i < mainButtons_.size(); ++i) {
+        const float x = marginX + static_cast<float>(i) * (mainBtnW + gap);
+        mainButtons_[i].setBounds(x, mainY, mainBtnW, mainBtnH);
+    }
+
+    // Raccourcis (visible en mode démo)
+    const float shortcutsW = windowW * 0.21f;
+    const float shortcutsH = windowH * 0.10f;
+    const float shortcutsX = windowW - marginX - shortcutsW;
+    const float shortcutsY = windowH * 0.68f;
+    shortcutsButton_.setBounds(shortcutsX, shortcutsY, shortcutsW, shortcutsH);
+
+    // Menu choix de mini-jeu
+    const float choiceW = windowW * 0.20f;
+    const float choiceH = windowH * 0.11f;
+    const float centerX = windowW / 2.f;
+    const float topY = windowH * 0.52f;
+    const float rowGapY = windowH * 0.03f;
+
+    auto setChoice = [&](Button type, float x, float y) {
+        for (UiButton& b : gameChoiceButtons_)
+            if (b.getType() == type) b.setBounds(x, y, choiceW, choiceH);
+    };
+
+    setChoice(Button::CHIFOUMI, centerX - choiceW - gap / 2.f, topY);
+    setChoice(Button::MORPION,  centerX + gap / 2.f, topY);
+    doomButton_.setBounds(centerX - choiceW / 2.f, topY + choiceH + rowGapY, choiceW, choiceH);
+    setChoice(Button::BACK, centerX - choiceW / 2.f, topY + 2.f * (choiceH + rowGapY));
+
+    // Aide (retour)
+    for (UiButton& b : helpButtons_) {
+        if (b.getType() == Button::BACK)
+            b.setBounds(centerX - choiceW / 2.f, windowH - choiceH - windowH * 0.06f, choiceW, choiceH);
+    }
 }
 
 void ButtonPanel::setFont(const sf::Font& font) {
@@ -40,6 +84,7 @@ void ButtonPanel::setButtonTexture(Button type, const sf::Texture& texture) {
     for (UiButton& b : helpButtons_)
         if (b.getType() == type) b.setTexture(texture);
     if (shortcutsButton_.getType() == type) shortcutsButton_.setTexture(texture);
+    if (doomButton_.getType() == type) doomButton_.setTexture(texture);
 }
 
 void ButtonPanel::setEnabled(Button type, bool enabled) {

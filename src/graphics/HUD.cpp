@@ -25,33 +25,38 @@ void HUD::setTextures(const TextureManager& textures) {
 }
 
 void HUD::layout(float windowW, float windowH) {
-    // === Réglages des barres (à ajuster pour matcher les emplacements de need.png) ===
-    const float barsY = windowH * 0.04f;       // haut de la 1re barre
-    const float barsSpace = windowH * 0.053f;  // écart vertical entre barres
-    const float barW = windowW * 0.25f;        // largeur du remplissage
-    const float barH = std::max(14.f, windowH * 0.033f); // hauteur du remplissage
-    const float labelGap = windowW * 0.11f;    // zone label à gauche de la barre (dans l'image)
-    const float pad = barH * 0.3f;             // marge autour du bloc image
-    const float barsX = labelGap + pad + windowW * 0.01f; // bord gauche du remplissage (image proche du bord gauche)
+   
+    const float slotY = windowH * 0.04f;       
+    const float slotSpace = windowH * 0.053f; 
+    const float slotW = windowW * 0.25f;      
+    const float slotH = std::max(14.f, windowH * 0.033f); 
+    const float labelGap = windowW * 0.11f;    
+    const float pad = slotH * 0.3f;           
+    const float slotX = labelGap + pad + windowW * 0.01f; 
     const unsigned charSize = static_cast<unsigned>(std::max(12.f, windowH * 0.027f));
 
+    const float barW = slotW * 0.62f;         
+    const float barH = slotH * 0.65f;         
+    const float barSpace = windowH * 0.04f;  
+    const float barOffsetX = (slotW - barW) / 1.31f; 
+    const float barOffsetY = (slotH - barH) / 0.6f + windowH * 0.008f; 
+
     for (std::size_t i = 0; i < bars_.size(); ++i)
-        bars_[i].setLayout(barsX, barsY + static_cast<float>(i) * barsSpace,
+        bars_[i].setLayout(slotX + barOffsetX, slotY + barOffsetY + static_cast<float>(i) * barSpace,
                            barW, barH, labelGap, charSize);
     stateIcons_.layout(windowW, windowH);
 
-    // Une seule image need.png derrière le bloc des 3 besoins (zone label + barres).
     if (hasNeedTexture_) {
         const sf::FloatRect local = needSprite_.getLocalBounds();
         if (local.width > 0.f && local.height > 0.f) {
-            const float blockX = barsX - labelGap - pad ;
-            const float blockY = barsY - pad;
-            const float blockW = labelGap + barW + pad * 2.f;
-            const float blockH = (bars_.empty() ? barH : (barH + static_cast<float>(bars_.size() - 1) * barsSpace)) + pad * 2.f;
-            const float sx = blockW / local.width;   // largeur
-            const float sy = blockH / local.height;  // hauteur
+            const float blockX = slotX - labelGap - pad;
+            const float blockY = slotY - pad;
+            const float blockW = labelGap + slotW + pad * 2.f;
+            const float blockH = (bars_.empty() ? slotH : (slotH + static_cast<float>(bars_.size() - 1) * slotSpace)) + pad * 2.f;
+            const float sx = blockW / local.width;   
+            const float sy = blockH / local.height;  
             needSprite_.setScale(sx, sy);
-            const float sw = local.width * sx *1.0f;
+            const float sw = local.width * sx ;
             const float sh = local.height * sy;
             needSprite_.setPosition(blockX + (blockW - sw) / 2.f, blockY + (blockH - sh) / 2.f);
         }
@@ -65,7 +70,7 @@ void HUD::update(const Creature& c) {
 }
 
 void HUD::draw(sf::RenderTarget& w) const {
-    if (hasNeedTexture_) w.draw(needSprite_); // image unique derrière les barres
     for (const NeedBar& bar : bars_) bar.draw(w);
+    if (hasNeedTexture_) w.draw(needSprite_); // image unique devant les barres
     stateIcons_.draw(w);
 }

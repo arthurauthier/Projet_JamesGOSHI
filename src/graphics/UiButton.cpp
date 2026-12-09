@@ -23,6 +23,21 @@ void UiButton::setFont(const sf::Font& font) {
     centerLabel();   // les dimensions du texte dépendent de la police
 }
 
+void UiButton::setTexture(const sf::Texture& texture) {
+    texture_ = &texture;
+    sprite_.setTexture(*texture_);
+
+    const sf::Vector2u ts = texture.getSize();
+    if (ts.x > 0 && ts.y > 0) {
+        const sf::Vector2f size = shape_.getSize();
+        sprite_.setPosition(shape_.getPosition());
+        sprite_.setScale(size.x / static_cast<float>(ts.x),
+                         size.y / static_cast<float>(ts.y));
+    }
+
+    sprite_.setColor(enabled_ ? sf::Color::White : sf::Color(140, 140, 140));
+}
+
 void UiButton::setEnabled(bool enabled) {
     enabled_ = enabled;
     updateColor();
@@ -42,12 +57,19 @@ Button UiButton::getType() const {
 }
 
 void UiButton::draw(sf::RenderTarget& w) const {
-    w.draw(shape_);
-    w.draw(label_);
+    if (texture_) {
+        w.draw(sprite_);
+    } else {
+        w.draw(shape_);
+        w.draw(label_);
+    }
 }
 
 void UiButton::updateColor() {
     shape_.setFillColor(enabled_ ? sf::Color(70, 110, 190) : sf::Color(120, 120, 120));
+    if (texture_) {
+        sprite_.setColor(enabled_ ? sf::Color::White : sf::Color(140, 140, 140));
+    }
 }
 
 void UiButton::centerLabel() {

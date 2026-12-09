@@ -14,6 +14,7 @@ public:
     UiButton(Button type, const std::string& label, float x, float y, float w, float h);
 
     void setFont(const sf::Font& font);
+    void setTexture(const sf::Texture& texture);
     void setEnabled(bool enabled);
     bool isEnabled() const;
 
@@ -28,6 +29,8 @@ private:
     Button type_;
     sf::RectangleShape shape_;
     sf::Text label_;
+    const sf::Texture* texture_ = nullptr;
+    sf::Sprite sprite_;
     bool enabled_ = true;
 };
 

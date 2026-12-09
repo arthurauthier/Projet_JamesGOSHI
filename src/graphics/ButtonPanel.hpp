@@ -15,6 +15,7 @@ public:
     ButtonPanel();
 
     void setFont(const sf::Font& font);
+    void setButtonTexture(Button type, const sf::Texture& texture);
     void setEnabled(Button b, bool enabled);
     void setGameChoiceMode(bool enabled);
     void setDemoActive(bool active);

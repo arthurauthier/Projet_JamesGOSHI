@@ -2,7 +2,7 @@
 
 namespace {
     constexpr float MAIN_BUTTON_W = 170.f;
-    constexpr float BUTTON_H = 50.f;
+    constexpr float BUTTON_H = 90.f;
     constexpr float MAIN_FIRST_X = 30.f;
     constexpr float MAIN_SPACING = 190.f;
     constexpr float BUTTON_Y = 520.f;
@@ -10,7 +10,7 @@ namespace {
 }
 
 ButtonPanel::ButtonPanel()
-    : shortcutsButton_(Button::SHORTCUTS, "Raccourcis", 610.f, 455.f, 170.f, 45.f)
+    : shortcutsButton_(Button::SHORTCUTS, "Raccourcis", 600.f, 420.f, 170.f, 90.f)
 {
     mainButtons_.emplace_back(Button::FEED,  "Nourrir", MAIN_FIRST_X + 0 * MAIN_SPACING, BUTTON_Y, MAIN_BUTTON_W, BUTTON_H);
     mainButtons_.emplace_back(Button::CLEAN, "Nettoyer", MAIN_FIRST_X + 1 * MAIN_SPACING, BUTTON_Y, MAIN_BUTTON_W, BUTTON_H);
@@ -28,6 +28,16 @@ void ButtonPanel::setFont(const sf::Font& font) {
     for (UiButton& b : gameChoiceButtons_) b.setFont(font);
     for (UiButton& b : helpButtons_) b.setFont(font);
     shortcutsButton_.setFont(font);
+}
+
+void ButtonPanel::setButtonTexture(Button type, const sf::Texture& texture) {
+    for (UiButton& b : mainButtons_)
+        if (b.getType() == type) b.setTexture(texture);
+    for (UiButton& b : gameChoiceButtons_)
+        if (b.getType() == type) b.setTexture(texture);
+    for (UiButton& b : helpButtons_)
+        if (b.getType() == type) b.setTexture(texture);
+    if (shortcutsButton_.getType() == type) shortcutsButton_.setTexture(texture);
 }
 
 void ButtonPanel::setEnabled(Button type, bool enabled) {

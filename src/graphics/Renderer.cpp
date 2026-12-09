@@ -55,7 +55,8 @@ bool Renderer::loadResources(const std::string& folder) {
     const std::vector<std::string> names = {
         "baby", "adult_good", "adult_neutral", "adult_bad", "sky", "sky_sunset", "sky_night",
         "icon_happy", "icon_fed", "icon_clean", "icon_fit",
-        "icon_sad", "icon_hungry", "icon_dirty", "icon_sick", "icon_dying"
+        "icon_sad", "icon_hungry", "icon_dirty", "icon_sick", "icon_dying",
+        "btn_feed", "btn_clean", "btn_play", "btn_demo", "btn_shortcuts"
     };
     for (const std::string& name : names) {
         const std::string path = folder + "/images/" + name + ".png";
@@ -84,6 +85,11 @@ bool Renderer::loadResources(const std::string& folder) {
     hud_.setFont(font_);
     hud_.setTextures(textures_);
     buttonPanel_.setFont(font_);
+    if (textures_.has("btn_feed"))      buttonPanel_.setButtonTexture(Button::FEED, textures_.get("btn_feed"));
+    if (textures_.has("btn_clean"))     buttonPanel_.setButtonTexture(Button::CLEAN, textures_.get("btn_clean"));
+    if (textures_.has("btn_play"))      buttonPanel_.setButtonTexture(Button::PLAY, textures_.get("btn_play"));
+    if (textures_.has("btn_demo"))      buttonPanel_.setButtonTexture(Button::DEMO, textures_.get("btn_demo"));
+    if (textures_.has("btn_shortcuts")) buttonPanel_.setButtonTexture(Button::SHORTCUTS, textures_.get("btn_shortcuts"));
 
     currentSprite_.clear();   // force la mise à jour du sprite au prochain update()
     return ok;

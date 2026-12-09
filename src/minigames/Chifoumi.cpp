@@ -31,8 +31,8 @@ void Chifoumi::setFont(const sf::Font& font) {
 
 void Chifoumi::layout(float windowW, float windowH) {
     MiniGame::layout(windowW, windowH);
-    const float btnW = windowW_ * 0.18f;
-    const float btnH = windowH_ * 0.10f;
+    const float btnW = windowW_ * 0.22f;
+    const float btnH = windowH_ * 0.13f;
     const float gap = windowW_ * 0.04f;
     const float totalW = 3.f * btnW + 2.f * gap;
     const float startX = (windowW_ - totalW) / 2.f;

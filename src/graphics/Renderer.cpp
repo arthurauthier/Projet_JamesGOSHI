@@ -55,7 +55,7 @@ bool Renderer::loadResources(const std::string& folder) {
         "icon_happy", "icon_fed", "icon_clean", "icon_fit",
         "icon_sad", "icon_hungry", "icon_dirty", "icon_sick", "icon_dying",
         "btn_feed", "btn_clean", "btn_play", "btn_demo", "btn_shortcuts",
-        "bnt_back", "bnt_chifoumi", "bnt_doom", "btn_morpion"
+        "bnt_back", "bnt_chifoumi", "bnt_doom", "btn_morpion", "need"
     };
     for (const std::string& name : names) {
         const std::string path = folder + "/images/" + name + ".png";
@@ -215,9 +215,13 @@ void Renderer::drawHUD(sf::RenderTarget& w, const Creature& c) {
     hud_.update(c);
     hud_.draw(w);
 
-    if (messageTimer_ > 0.f)
-        drawCenteredText(w, message_, windowW_ / 2.f, windowH_ * 0.925f,
+    if (messageTimer_ > 0.f) {
+        const float mainBtnH = windowH_ * 0.16f;
+        const float mainTop = windowH_ - mainBtnH - windowH_ * 0.03f;
+        const float messageY = mainTop - windowH_ * 0.035f;
+        drawCenteredText(w, message_, windowW_ / 2.f, messageY,
                          static_cast<unsigned>(std::max(14.f, windowH_ * 0.037f)), sf::Color::White);
+    }
 
     if (demoActive_)
         drawCenteredText(w, "MODE DÉMO", windowW_ / 2.f, windowH_ * 0.02f,

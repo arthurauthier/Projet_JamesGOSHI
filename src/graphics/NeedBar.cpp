@@ -64,7 +64,7 @@ NeedType NeedBar::getType() const {
 }
 
 void NeedBar::draw(sf::RenderTarget& w) const {
+    // Les libellés (Faim/Propreté/Humeur) sont portés par l'image need.png.
     w.draw(back_);
     w.draw(fill_);
-    w.draw(text_);
 }

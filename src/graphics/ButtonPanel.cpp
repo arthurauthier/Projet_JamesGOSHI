@@ -25,30 +25,30 @@ ButtonPanel::ButtonPanel()
 }
 
 void ButtonPanel::layout(float windowW, float windowH) {
-    const float marginX = windowW * 0.04f;
-    const float gap = windowW * 0.025f;
+    const float marginX = windowW * 0.06f;
+    const float gap = windowW * 0.01f;
 
     // Main (4 boutons, rangée du bas)
     const float mainBtnW = (windowW - 2.f * marginX - 3.f * gap) / 4.f;
-    const float mainBtnH = windowH * 0.12f;
-    const float mainY = windowH - mainBtnH - windowH * 0.04f;
+    const float mainBtnH = windowH * 0.16f;
+    const float mainY = windowH - mainBtnH - windowH * 0.03f;
     for (std::size_t i = 0; i < mainButtons_.size(); ++i) {
         const float x = marginX + static_cast<float>(i) * (mainBtnW + gap);
         mainButtons_[i].setBounds(x, mainY, mainBtnW, mainBtnH);
     }
 
     // Raccourcis (visible en mode démo)
-    const float shortcutsW = windowW * 0.21f;
-    const float shortcutsH = windowH * 0.10f;
+    const float shortcutsW = (windowW - 2.f * marginX - 3.f * gap) / 4.f;
+    const float shortcutsH = windowH * 0.16f;
     const float shortcutsX = windowW - marginX - shortcutsW;
-    const float shortcutsY = windowH * 0.68f;
+    const float shortcutsY = windowH * 0.62f;
     shortcutsButton_.setBounds(shortcutsX, shortcutsY, shortcutsW, shortcutsH);
 
     // Menu choix de mini-jeu
-    const float choiceW = windowW * 0.20f;
-    const float choiceH = windowH * 0.11f;
+    const float choiceW = windowW * 0.24f;
+    const float choiceH = windowH * 0.14f;
     const float centerX = windowW / 2.f;
-    const float topY = windowH * 0.52f;
+    const float topY = windowH * 0.40f;
     const float rowGapY = windowH * 0.03f;
 
     auto setChoice = [&](Button type, float x, float y) {
@@ -64,7 +64,7 @@ void ButtonPanel::layout(float windowW, float windowH) {
     // Aide (retour)
     for (UiButton& b : helpButtons_) {
         if (b.getType() == Button::BACK)
-            b.setBounds(centerX - choiceW / 2.f, windowH - choiceH - windowH * 0.06f, choiceW, choiceH);
+            b.setBounds(centerX - choiceW / 2.f, windowH - choiceH - windowH * 0.03f, choiceW, choiceH);
     }
 }
 
@@ -135,8 +135,12 @@ void ButtonPanel::draw(sf::RenderTarget& w) const {
         return;
     }
 
-    const std::vector<UiButton>& buttons = gameChoiceMode_ ? gameChoiceButtons_ : mainButtons_;
-    for (const UiButton& b : buttons) b.draw(w);
-    if (gameChoiceMode_ && doomAvailable_) doomButton_.draw(w);
-    if (!gameChoiceMode_ && demoActive_) shortcutsButton_.draw(w);
+    if (gameChoiceMode_) {
+        for (const UiButton& b : gameChoiceButtons_) b.draw(w);
+        if (doomAvailable_) doomButton_.draw(w);
+        return;
+    }
+
+    for (const UiButton& b : mainButtons_) b.draw(w);
+    if (demoActive_) shortcutsButton_.draw(w);
 }

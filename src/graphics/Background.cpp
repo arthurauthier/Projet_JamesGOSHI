@@ -31,11 +31,10 @@ void Background::applyLayout() {
     if (!activeTexture_) return;
     const sf::Vector2u size = activeTexture_->getSize();
     if (size.x == 0 || size.y == 0) return;
-    const float scale = std::max(targetW_ / static_cast<float>(size.x),
-                                 targetH_ / static_cast<float>(size.y));
-    sky_.setScale(scale, scale);
-    sky_.setPosition((targetW_ - static_cast<float>(size.x) * scale) / 2.f,
-                     (targetH_ - static_cast<float>(size.y) * scale) / 2.f);
+    const float scaleX = targetW_ / static_cast<float>(size.x);
+    const float scaleY = targetH_ / static_cast<float>(size.y);
+    sky_.setScale(scaleX, scaleY);
+    sky_.setPosition(0.f, 0.f);
 }
 
 void Background::setTextures(const sf::Texture& day, const sf::Texture* sunset,
@@ -123,6 +122,6 @@ void Background::updateTime(float elapsedSeconds) {
 }
 
 void Background::draw(sf::RenderTarget& w) const {
+    w.draw(skyFallback_);
     if (hasTexture_) w.draw(sky_);
-    else             w.draw(skyFallback_);
 }

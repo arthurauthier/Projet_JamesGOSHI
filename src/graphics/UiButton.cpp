@@ -35,6 +35,7 @@ void UiButton::setBounds(float x, float y, float w, float h) {
         sprite_.setColor(enabled_ ? sf::Color::White : sf::Color(140, 140, 140));
     }
 
+    label_.setCharacterSize(static_cast<unsigned>(std::max(12.f, h * 0.32f)));
     centerLabel();
 }
 

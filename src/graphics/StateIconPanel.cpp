@@ -121,19 +121,21 @@ void StateIconPanel::draw(sf::RenderTarget& w) const {
 
             if (font_) {
                 const float labelW = rowW_ - bounds.width - 4.f;
-                sf::RectangleShape labelBackground(sf::Vector2f(labelW, rowH_));
-                labelBackground.setPosition(x, y);
-                labelBackground.setFillColor(sf::Color(0, 0, 0, 150));
-                w.draw(labelBackground);
+                if (labelW > 0.f) {
+                    sf::RectangleShape labelBackground(sf::Vector2f(labelW, rowH_));
+                    labelBackground.setPosition(x, y);
+                    labelBackground.setFillColor(sf::Color(0, 0, 0, 150));
+                    w.draw(labelBackground);
 
-                const unsigned charSize = static_cast<unsigned>(std::max(10.f, rowH_ * 0.5f));
-                sf::Text description(utf8(label(state)), *font_, charSize);
-                const sf::FloatRect textBounds = description.getLocalBounds();
-                description.setOrigin(textBounds.left + textBounds.width,
-                                      textBounds.top + textBounds.height / 2.f);
-                description.setPosition(iconX - 4.f, y + rowH_ / 2.f);
-                description.setFillColor(sf::Color::White);
-                w.draw(description);
+                    const unsigned charSize = static_cast<unsigned>(std::max(10.f, rowH_ * 0.5f));
+                    sf::Text description(utf8(label(state)), *font_, charSize);
+                    const sf::FloatRect textBounds = description.getLocalBounds();
+                    description.setOrigin(textBounds.left + textBounds.width / 2.f,
+                                          textBounds.top + textBounds.height / 2.f);
+                    description.setPosition(x + labelW / 2.f, y + rowH_ / 2.f);
+                    description.setFillColor(sf::Color::White);
+                    w.draw(description);
+                }
             }
             continue;
         }

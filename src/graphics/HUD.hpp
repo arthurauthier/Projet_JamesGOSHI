@@ -26,6 +26,8 @@ public:
 private:
     std::vector<NeedBar> bars_;
     StateIconPanel stateIcons_;
+    sf::Sprite needSprite_;
+    bool hasNeedTexture_ = false;
 };
 
 #endif // HUD_HPP

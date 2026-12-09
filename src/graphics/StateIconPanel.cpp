@@ -101,8 +101,25 @@ void StateIconPanel::draw(sf::RenderTarget& w) const {
         auto it = icons_.find(state);
         if (it != icons_.end()) {
             sf::Sprite icon = it->second;
-            icon.setPosition(WINDOW_W - ICON_SIZE - MARGIN, y);
+            const float iconX = WINDOW_W - ICON_SIZE - MARGIN;
+            icon.setPosition(iconX, y);
             w.draw(icon);
+
+            if (font_) {
+                sf::RectangleShape labelBackground(
+                    sf::Vector2f(ROW_WIDTH - ICON_SIZE - 4.f, ROW_HEIGHT));
+                labelBackground.setPosition(x, y);
+                labelBackground.setFillColor(sf::Color(0, 0, 0, 150));
+                w.draw(labelBackground);
+
+                sf::Text description(utf8(label(state)), *font_, 13);
+                const sf::FloatRect bounds = description.getLocalBounds();
+                description.setOrigin(bounds.left + bounds.width,
+                                      bounds.top + bounds.height / 2.f);
+                description.setPosition(iconX - 6.f, y + ROW_HEIGHT / 2.f);
+                description.setFillColor(sf::Color::White);
+                w.draw(description);
+            }
             continue;
         }
 

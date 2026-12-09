@@ -37,6 +37,7 @@ public:
     void showMessage(const std::string& text);
     void setDemoActive(bool on);
     void setGameChoiceMode(bool enabled);
+    void setDoomAvailable(bool available);
     void setDemoHelpMode(bool enabled);
 
     const sf::Font& getFont() const;

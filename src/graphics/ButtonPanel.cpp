@@ -10,7 +10,8 @@ namespace {
 }
 
 ButtonPanel::ButtonPanel()
-    : shortcutsButton_(Button::SHORTCUTS, "Raccourcis", 600.f, 420.f, 170.f, 90.f)
+    : shortcutsButton_(Button::SHORTCUTS, "Raccourcis", 600.f, 420.f, 170.f, 90.f),
+      doomButton_(Button::DOOM, "Doom", 320.f, 395.f, CHOICE_BUTTON_W, BUTTON_H)
 {
     mainButtons_.emplace_back(Button::FEED,  "Nourrir", MAIN_FIRST_X + 0 * MAIN_SPACING, BUTTON_Y, MAIN_BUTTON_W, BUTTON_H);
     mainButtons_.emplace_back(Button::CLEAN, "Nettoyer", MAIN_FIRST_X + 1 * MAIN_SPACING, BUTTON_Y, MAIN_BUTTON_W, BUTTON_H);
@@ -19,7 +20,7 @@ ButtonPanel::ButtonPanel()
 
     gameChoiceButtons_.emplace_back(Button::CHIFOUMI, "Chifoumi", 220.f, 330.f, CHOICE_BUTTON_W, BUTTON_H);
     gameChoiceButtons_.emplace_back(Button::MORPION,  "Morpion",  420.f, 330.f, CHOICE_BUTTON_W, BUTTON_H);
-    gameChoiceButtons_.emplace_back(Button::BACK,     "Retour",   320.f, 430.f, CHOICE_BUTTON_W, BUTTON_H);
+    gameChoiceButtons_.emplace_back(Button::BACK,     "Retour",   320.f, 475.f, CHOICE_BUTTON_W, BUTTON_H);
     helpButtons_.emplace_back(Button::BACK, "Retour", 320.f, 520.f, CHOICE_BUTTON_W, BUTTON_H);
 }
 
@@ -28,6 +29,7 @@ void ButtonPanel::setFont(const sf::Font& font) {
     for (UiButton& b : gameChoiceButtons_) b.setFont(font);
     for (UiButton& b : helpButtons_) b.setFont(font);
     shortcutsButton_.setFont(font);
+    doomButton_.setFont(font);
 }
 
 void ButtonPanel::setButtonTexture(Button type, const sf::Texture& texture) {
@@ -55,6 +57,10 @@ void ButtonPanel::setDemoActive(bool active) {
     demoActive_ = active;
 }
 
+void ButtonPanel::setDoomAvailable(bool available) {
+    doomAvailable_ = available;
+}
+
 void ButtonPanel::setHelpMode(bool enabled) {
     helpMode_ = enabled;
 }
@@ -70,6 +76,9 @@ Button ButtonPanel::buttonAt(const sf::Vector2i& pos) const {
     for (const UiButton& b : buttons)
         if (b.isEnabled() && b.contains(pos)) return b.getType();
 
+    if (gameChoiceMode_ && doomAvailable_ && doomButton_.contains(pos))
+        return Button::DOOM;
+
     if (!gameChoiceMode_ && demoActive_ && shortcutsButton_.contains(pos))
         return shortcutsButton_.getType();
     return Button::NONE;
@@ -83,5 +92,6 @@ void ButtonPanel::draw(sf::RenderTarget& w) const {
 
     const std::vector<UiButton>& buttons = gameChoiceMode_ ? gameChoiceButtons_ : mainButtons_;
     for (const UiButton& b : buttons) b.draw(w);
+    if (gameChoiceMode_ && doomAvailable_) doomButton_.draw(w);
     if (!gameChoiceMode_ && demoActive_) shortcutsButton_.draw(w);
 }

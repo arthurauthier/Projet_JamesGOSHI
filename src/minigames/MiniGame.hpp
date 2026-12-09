@@ -20,6 +20,12 @@ public:
     virtual bool hasPlayerWon() const = 0;
     virtual void draw(sf::RenderTarget& w) const = 0;
 
+    virtual bool handlesKeyboard() const;
+    virtual void handleKeyPressed(sf::Keyboard::Key key);
+    virtual void handleKeyReleased(sf::Keyboard::Key key);
+    virtual bool affectsCreatureOnFinish() const;
+    virtual bool drawsOwnBackground() const;
+
     // Police utilisée pour les textes (celle du Renderer)
     virtual void setFont(const sf::Font& font);
 

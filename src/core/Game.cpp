@@ -161,16 +161,21 @@ void Game::handleEvents() {
                     currentScene_ = Scene::GAME_SELECT;
                     break;
 
-                case Button::CHIFOUMI:
-                    miniGame_ = std::make_unique<Chifoumi>();
-                    miniGame_->setFont(renderer_.getFont());
-                    miniGame_->layout(window_.getSize().x, window_.getSize().y);
+                case Button::CHIFOUMI: {
+                    auto chifoumi = std::make_unique<Chifoumi>();
+                    chifoumi->setFont(renderer_.getFont());
+                    chifoumi->layout(window_.getSize().x, window_.getSize().y);
+                    if (renderer_.hasTexture("btn_stone"))   chifoumi->setChoiceTexture(Choice::ROCK, renderer_.getTexture("btn_stone"));
+                    if (renderer_.hasTexture("btn_papier"))  chifoumi->setChoiceTexture(Choice::PAPER, renderer_.getTexture("btn_papier"));
+                    if (renderer_.hasTexture("btn_ciseaux")) chifoumi->setChoiceTexture(Choice::SCISSORS, renderer_.getTexture("btn_ciseaux"));
+                    miniGame_ = std::move(chifoumi);
                     miniGame_->setSoundCallback([this](Sfx s) { audio_.play(s); });
                     currentScene_ = Scene::MINIGAME;
                     renderer_.setGameChoiceMode(false);
                     renderer_.setDoomAvailable(false);
                     audio_.play(Sfx::PLAY);
                     break;
+                }
 
                 case Button::MORPION:
                     miniGame_ = std::make_unique<Morpion>();

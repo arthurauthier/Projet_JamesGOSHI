@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <SFML/Graphics.hpp>
 #include <random>
 #include <string>
 #include <vector>
@@ -23,6 +24,7 @@ public:
     void draw(sf::RenderTarget& w) const override;
     void layout(float windowW, float windowH) override;
     void setFont(const sf::Font& font) override;
+    void setChoiceTexture(Choice choice, const sf::Texture& texture);
 
 private:
     void playRound(Choice c);

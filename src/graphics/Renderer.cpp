@@ -55,7 +55,8 @@ bool Renderer::loadResources(const std::string& folder) {
         "icon_happy", "icon_fed", "icon_clean", "icon_fit",
         "icon_sad", "icon_hungry", "icon_dirty", "icon_sick", "icon_dying",
         "btn_feed", "btn_clean", "btn_play", "btn_demo", "btn_shortcuts",
-        "bnt_back", "bnt_chifoumi", "bnt_doom", "btn_morpion", "need"
+        "bnt_back", "bnt_chifoumi", "bnt_doom", "btn_morpion", "need",
+        "btn_stone", "btn_papier", "btn_ciseaux"
     };
     for (const std::string& name : names) {
         const std::string path = folder + "/images/" + name + ".png";
@@ -332,6 +333,14 @@ void Renderer::setDemoHelpMode(bool enabled) {
 
 const sf::Font& Renderer::getFont() const {
     return font_;
+}
+
+bool Renderer::hasTexture(const std::string& name) const {
+    return textures_.has(name);
+}
+
+const sf::Texture& Renderer::getTexture(const std::string& name) const {
+    return textures_.get(name);
 }
 
 void Renderer::drawCenteredText(sf::RenderTarget& w, const std::string& text,

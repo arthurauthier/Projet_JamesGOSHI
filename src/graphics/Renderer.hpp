@@ -42,6 +42,8 @@ public:
     void setDemoHelpMode(bool enabled);
 
     const sf::Font& getFont() const;
+    bool hasTexture(const std::string& name) const;
+    const sf::Texture& getTexture(const std::string& name) const;
 
 private:
     void refreshSprite(const std::string& name);

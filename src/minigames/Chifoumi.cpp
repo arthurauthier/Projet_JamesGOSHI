@@ -29,6 +29,11 @@ void Chifoumi::setFont(const sf::Font& font) {
     for (UiButton& b : choiceButtons_) b.setFont(font);
 }
 
+void Chifoumi::setChoiceTexture(Choice choice, const sf::Texture& texture) {
+    const std::size_t index = static_cast<std::size_t>(choice);
+    if (index < choiceButtons_.size()) choiceButtons_[index].setTexture(texture);
+}
+
 void Chifoumi::layout(float windowW, float windowH) {
     MiniGame::layout(windowW, windowH);
     const float btnW = windowW_ * 0.22f;

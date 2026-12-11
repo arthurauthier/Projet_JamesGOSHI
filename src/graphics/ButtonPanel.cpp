@@ -31,7 +31,7 @@ void ButtonPanel::layout(float windowW, float windowH) {
     // Main (4 boutons, rangée du bas)
     const float mainBtnW = (windowW - 2.f * marginX - 3.f * gap) / 4.f;
     const float mainBtnH = windowH * 0.16f;
-    const float mainY = windowH - mainBtnH - windowH * 0.03f;
+    const float mainY = windowH - mainBtnH - windowH * 0.06f;
     for (std::size_t i = 0; i < mainButtons_.size(); ++i) {
         const float x = marginX + static_cast<float>(i) * (mainBtnW + gap);
         mainButtons_[i].setBounds(x, mainY, mainBtnW, mainBtnH);
@@ -64,7 +64,7 @@ void ButtonPanel::layout(float windowW, float windowH) {
     // Aide (retour)
     for (UiButton& b : helpButtons_) {
         if (b.getType() == Button::BACK)
-            b.setBounds(centerX - choiceW / 2.f, windowH - choiceH - windowH * 0.03f, choiceW, choiceH);
+            b.setBounds(centerX - choiceW / 2.f, windowH - choiceH - windowH * 0.06f, choiceW, choiceH);
     }
 }
 

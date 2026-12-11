@@ -29,6 +29,7 @@ public:
     float averageNeeds() const;
 
     const std::string& getName() const;
+    void setName(const std::string& name);
 
     // Propres à chaque forme
     virtual EvolutionStage   getStage() const = 0;

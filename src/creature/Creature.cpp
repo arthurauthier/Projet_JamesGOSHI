@@ -96,6 +96,10 @@ const std::string& Creature::getName() const {
     return name_;
 }
 
+void Creature::setName(const std::string& name) {
+    name_ = name;
+}
+
 bool Creature::canEvolve() const {
     return false;
 }

@@ -84,6 +84,12 @@ bool Renderer::loadResources(const std::string& folder) {
         if (!background_.setDayAnimation(folder + "/images/sky_day_animation")) {
             std::cerr << "Animation du ciel de jour introuvable : image fixe utilisée.\n";
         }
+        if (!background_.setSunsetAnimation(folder + "/images/sky_sunset_animation")) {
+            std::cerr << "Animation du coucher de soleil introuvable : image fixe utilisée.\n";
+        }
+        if (!background_.setNightAnimation(folder + "/images/sky_night_animation")) {
+            std::cerr << "Animation du ciel de nuit introuvable : image fixe utilisée.\n";
+        }
     }
     hud_.setFont(font_);
     hud_.setTextures(textures_);
@@ -209,7 +215,7 @@ void Renderer::drawCreature(sf::RenderTarget& w, const Creature& c) {
 
     const std::string stage = (c.getStage() == EvolutionStage::BABY) ? "Bébé" : "Adulte";
     const unsigned labelSize = static_cast<unsigned>(std::max(14.f, windowH_ * 0.033f));
-    drawCenteredText(w, c.getName() + " - " + stage, creatureX_, windowH_ * 0.83f, labelSize, sf::Color::White);
+    drawCenteredText(w, c.getName() + " - " + stage, creatureX_, windowH_ * 0.75f, labelSize, sf::Color::White);
 }
 
 void Renderer::drawHUD(sf::RenderTarget& w, const Creature& c) {
@@ -218,7 +224,7 @@ void Renderer::drawHUD(sf::RenderTarget& w, const Creature& c) {
 
     if (messageTimer_ > 0.f) {
         const float mainBtnH = windowH_ * 0.16f;
-        const float mainTop = windowH_ - mainBtnH - windowH_ * 0.03f;
+        const float mainTop = windowH_ - mainBtnH - windowH_ * 0.06f;
         const float messageY = mainTop - windowH_ * 0.035f;
         drawCenteredText(w, message_, windowW_ / 2.f, messageY,
                          static_cast<unsigned>(std::max(14.f, windowH_ * 0.037f)), sf::Color::White);
@@ -283,7 +289,7 @@ void Renderer::onWindowResized(unsigned width, unsigned height) {
     windowW_ = static_cast<float>(width);
     windowH_ = static_cast<float>(height);
     creatureX_ = windowW_ / 2.f;
-    creatureBaseY_ = windowH_ * 0.79f;
+    creatureBaseY_ = windowH_ * 0.73f;
     creatureHeight_ = windowH_ * 0.33f;
 
     buttonPanel_.layout(windowW_, windowH_);

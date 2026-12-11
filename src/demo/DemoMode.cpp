@@ -45,8 +45,8 @@ bool DemoMode::forceForm(std::unique_ptr<Creature>& creature, EvolutionQuality t
     if (!creature) return false;
 
     if (target == EvolutionQuality::NONE) {
-        // Retour au stade bébé : nouvelle créature (vivante, besoins pleins), même nom.
-        creature = std::make_unique<BabyCreature>(creature->getName());
+        // Retour au stade bébé : nouvelle créature (vivante, besoins pleins).
+        creature = std::make_unique<BabyCreature>("James");
         clock.reset();          // sinon l'évolution serait immédiatement due
         return true;
     }

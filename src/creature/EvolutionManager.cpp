@@ -32,11 +32,26 @@ EvolutionQuality EvolutionManager::evaluateQuality(const Creature& c) const {
 
 std::unique_ptr<Creature> EvolutionManager::createNextForm(const Creature& c,
                                                            EvolutionQuality q) const {
+    std::unique_ptr<Creature> evolved;
+    const char* evolvedName = nullptr;
+
     switch (q) {
-        case EvolutionQuality::FAVORABLE:   return std::make_unique<FavorableAdult>(c);
-        case EvolutionQuality::NEUTRAL:     return std::make_unique<NeutralAdult>(c);
-        case EvolutionQuality::UNFAVORABLE: return std::make_unique<UnfavorableAdult>(c);
-        case EvolutionQuality::NONE:        break;
+        case EvolutionQuality::FAVORABLE:
+            evolved = std::make_unique<FavorableAdult>(c);
+            evolvedName = "Pierre-Henri";
+            break;
+        case EvolutionQuality::NEUTRAL:
+            evolved = std::make_unique<NeutralAdult>(c);
+            evolvedName = "Jean-Eude";
+            break;
+        case EvolutionQuality::UNFAVORABLE:
+            evolved = std::make_unique<UnfavorableAdult>(c);
+            evolvedName = "Kévin";
+            break;
+        case EvolutionQuality::NONE:
+            return nullptr;
     }
-    return nullptr;
+
+    if (evolved && evolvedName) evolved->setName(evolvedName);
+    return evolved;
 }

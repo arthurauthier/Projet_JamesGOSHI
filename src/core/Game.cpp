@@ -43,7 +43,7 @@ void Game::run() {
 }
 
 void Game::restart() {
-    creature_ = std::make_unique<BabyCreature>(creature_->getName());
+    creature_ = std::make_unique<BabyCreature>("James");
     clock_.reset();
     miniGame_.reset();
     lastChanceElapsed_ = 0.f;

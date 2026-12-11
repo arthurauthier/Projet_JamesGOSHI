@@ -1,6 +1,6 @@
 # JAMESgoshi
 
-JAMESgoshi est un jeu de soin de créature inspiré des jeux de type Tamagotchi. James commence comme bébé et évolue en adulte selon la manière dont tu t’occupes de lui.
+JAMESgoshi est un jeu de soin de créature inspiré des jeux de type Tamagotchi. la créature commence comme bébé et évolue en adulte selon la manière dont tu t’occupes de lui.
 
 ## Compilation et lancement du jeu
 
@@ -20,7 +20,8 @@ cmake --build build --target Tests
 
 ## Règles du jeu
 
-James a trois besoins affichés sous forme de jauges. Chaque jauge va de 0 à 100, diminue avec le temps et peut être remontée avec une action :
+
+La créature a trois besoins affichés sous forme de jauges. Chaque jauge va de 0 à 100, diminue avec le temps et peut être remontée avec une action :
 
 - **Faim** : baisse de 2 points par seconde de jeu. Le bouton **Nourrir** ajoute 30 points.
 - **Propreté** : baisse de 1 point par seconde de jeu. Le bouton **Nettoyer** ajoute 40 points.
@@ -30,7 +31,7 @@ Les valeurs sont plafonnées entre 0 et 100. Les besoins ne diminuent pas pendan
 
 ### États de la créature
 
-- À 90 ou plus, James est nourri, propre ou heureux, selon la jauge concernée.
+- À 90 ou plus, la créature est nourri, propre ou heureux, selon la jauge concernée.
 - À 25 ou moins, il a faim, est sale ou est triste.
 - Il est en forme si aucune jauge n’est à 25 ou moins et si la moyenne des trois besoins atteint au moins 75.
 - Dès qu’une jauge atteint 0, il est malade.
@@ -50,7 +51,7 @@ Tu joues les croix sur une grille de 3 × 3, contre les ronds de l’ordinateur.
 
 ### Doom
 
-Doom est disponible uniquement lorsque James est devenu un adulte défavorable. Ce mini-jeu ne modifie pas ses besoins. Il se joue dans la fenêtre SFML :
+Doom est disponible uniquement lorsque la créature est devenu un adulte défavorable. Ce mini-jeu ne modifie pas ses besoins. Il se joue dans la fenêtre SFML :
 
 - **Flèches** : se déplacer et tourner
 - **Ctrl** ou clic gauche : tirer

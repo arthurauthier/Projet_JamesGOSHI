@@ -96,6 +96,31 @@ bool Background::setSunsetAnimation(const std::string& framesDirectory) {
     return true;
 }
 
+bool Background::setNightAnimation(const std::string& framesDirectory) {
+    std::ifstream timingFile(framesDirectory + "/frame_delays.txt");
+    std::vector<float> durations;
+    float duration = 0.f;
+    while (timingFile >> duration) {
+        if (duration > 0.f) durations.push_back(duration);
+    }
+    if (durations.empty()) return false;
+
+    sf::Image firstFrame;
+    const std::string firstFramePath = framesDirectory + "/frame_000.png";
+    if (!firstFrame.loadFromFile(firstFramePath) ||
+        !animatedNightTexture_.loadFromImage(firstFrame)) {
+        return false;
+    }
+
+    nightFramesDirectory_ = framesDirectory;
+    nightFrameDurations_ = std::move(durations);
+    activeNightFrame_ = 0;
+    nightTexture_ = &animatedNightTexture_;
+    activeTexture_ = nullptr;
+    updateTime(0.f);
+    return true;
+}
+
 void Background::useTexture(const sf::Texture& texture) {
     sky_.setTexture(texture, true);
     hasTexture_ = true;
@@ -128,6 +153,12 @@ void Background::updateTime(float elapsedSeconds) {
         animationTexture = &animatedSunsetTexture_;
         activeFrame = &activeSunsetFrame_;
         animationTime -= BACKGROUND_PHASE_SECONDS;
+    } else if (phase == 2 && !nightFrameDurations_.empty()) {
+        frameDurations = &nightFrameDurations_;
+        framesDirectory = &nightFramesDirectory_;
+        animationTexture = &animatedNightTexture_;
+        activeFrame = &activeNightFrame_;
+        animationTime -= BACKGROUND_PHASE_SECONDS * 2.f;
     }
 
     if (frameDurations && framesDirectory && animationTexture && activeFrame) {

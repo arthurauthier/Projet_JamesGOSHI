@@ -86,6 +86,9 @@ bool Renderer::loadResources(const std::string& folder) {
         if (!background_.setSunsetAnimation(folder + "/images/sky_sunset_animation")) {
             std::cerr << "Animation du coucher de soleil introuvable : image fixe utilisée.\n";
         }
+        if (!background_.setNightAnimation(folder + "/images/sky_night_animation")) {
+            std::cerr << "Animation du ciel de nuit introuvable : image fixe utilisée.\n";
+        }
     }
     hud_.setFont(font_);
     hud_.setTextures(textures_);
